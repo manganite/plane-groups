@@ -291,27 +291,27 @@ für diese App gilt.
   Bilder trotzdem eng liegen (allgemeine Lagen in p4mm, p3m1, p6mm …), zeigt die Aufgabe das Objekt halb so gross
   (`og=0.5`). Durch die Regel entfallen u. a. alle 6-zähligen Punkte und die Spiegellinien der c-Gruppen; die Liste
   steht in #108 als Grundstock für das anteilige Zählen.
-- **Rechenkern symcrys** (Thomas, 22.11.2026, symcrys#31, crystallography-common#99): Die Berechnungen der
+- **Rechenkern symcrys** (Thomas, 22.11.2026, symcrys-ts#31, crystallography-common#99): Die Berechnungen der
   Ebenengruppen wandern Rechnung für Rechnung nach symcrys (`symcrys/plane`, Kopie in `lib/kern/`, Anbindung in
   `js/kern.js`), wie bei stereography die Punktgruppen. Die bisherige Rechnung der App bleibt jeweils in
   `tests/kern.test.mjs` als unabhängige Gegenprobe (symcrys prüft gegen die ITA 2016, Kap. 2.2, die App gegen ihre
   Abschrift der ITA 2006, Part 6). Was der App in symcrys fehlt, wird ein Issue in symcrys, keine Rechnung in der App.
   In der App bleiben Darstellung und deutsche Texte, die Form `{ R, t }` der Operationen und die Bestimmung der Gruppe
-  eines Musters (`js/bestimmung.js`), bis symcrys sie in einer zweiten MINOR hat (symcrys#31). Erster Schritt: die
+  eines Musters (`js/bestimmung.js`), bis symcrys sie in einer zweiten MINOR hat (symcrys-ts#31). Erster Schritt: die
   Operationen, die Zentrierung und die Erzeugenden (`gruppe`, `erzeugende` in `js/symmetrie.js`); die Erzeugenden in
   der Reihenfolge der App (Zentrierung zuletzt; symcrys nennt sie wie die ITA zuerst), damit `erzeugende()` gleich
   bleibt wie bisher. Zweiter Schritt: Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol eines Punktes
   (`bahn`, `stabilisator`, `lage`); die frühere Rechnung steht in `tests/bisher.mjs`. **Einrasten bleibt vorerst in
-  der App** (Thomas, 22.11.2026, symcrys#85): Die App rastet auf die speziellste Lage nach dem Abstand des Punktes zur
+  der App** (Thomas, 22.11.2026, symcrys-ts#85): Die App rastet auf die speziellste Lage nach dem Abstand des Punktes zur
   Lage, symcrys prüft den Abstand der Bilder (bei Spiegellinien und 2-zähligen Punkten halber Radius, in hexagonalen
   Gittern andere Projektion); symcrys bekommt eine Funktion mit dem Kriterium der App, dann wechselt das Einrasten.
-  Ebenso bleibt `art()` (Beschreibung beliebiger Operationen, Normale der Linien) bis symcrys#84. Dritter Schritt:
+  Ebenso bleibt `art()` (Beschreibung beliebiger Operationen, Normale der Linien) bis symcrys-ts#84. Dritter Schritt:
   die Ecken der asymmetrischen Einheit (`gruppe().ae`). Die Bedingungen der ITA einzeln (Erklärung der gedruckten
   Ungleichungen, `js/asymmetrie.js`, Link `aet`) bleiben in der App: Sie zeigen den gedruckten Text Teil für Teil,
   symcrys gibt nur das Vieleck mit einer Ungleichung je Kante. **Abschrift der ITA in `js/ebenengruppen.js`**
   (Thomas, 22.11.2026): `ops`, `opsText`, `zentrText`, `erzeugende` und die Koordinaten der Wyckoff-Lagen zeigt die App
   heute an (Tabellen der Kenndaten, „Schritt für Schritt“, Experimente); dazu sind sie mit `zentrierung` und `ae.ecken`
-  die Gegenprobe in `tests/kern.test.mjs`. Sie ziehen in einem Schritt um, statt in dreien, wenn symcrys#84 (Beschreibung
+  die Gegenprobe in `tests/kern.test.mjs`. Sie ziehen in einem Schritt um, statt in dreien, wenn symcrys-ts#84 (Beschreibung
   beliebiger Operationen), #85 (Einrasten) und #86 (Tempo) umgesetzt sind: dann kommen die Koordinaten der allgemeinen
   und der speziellen Lagen aus `wyckoffPositions`, die Texte der Operationen werden aus `describeOperations` geschrieben,
   und was nur noch die Tests brauchen (schon heute `ae.ecken`), wandert nach `tests/`. Was symcrys nicht hat (Nummer,
