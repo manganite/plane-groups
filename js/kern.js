@@ -1,4 +1,4 @@
-// Ebenengruppen aus dem Rechenkern symcrys (lib/kern/plane.js, symcrys#31, crystallography-common#99). Hier steht nur,
+// Ebenengruppen aus dem Rechenkern symcrys (lib/kern/plane.js, symcrys-ts#31, crystallography-common#99). Hier steht nur,
 // was die App daraus macht: die Operationen in ihrer Form { R, t } und die Zentrierung mit [0, 0] vorne. Die Daten
 // der ITA (6. Aufl., 2016, Kap. 2.2) liegen in symcrys und werden dort gegen den Druck geprüft; die bisherige Rechnung
 // der App aus js/ebenengruppen.js bleibt in tests/bisher.mjs und tests/kern.test.mjs als unabhängige Gegenprobe.

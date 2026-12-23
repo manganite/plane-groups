@@ -212,7 +212,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `tools/quiz-quelle.mjs` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
 | `js/version.js`, `sw.js` | Versionsnummer, Service Worker für den Offline-Betrieb |
 | `manifest.webmanifest`, `icons/` | Favicon, Homescreen-Icons und Vorschaubild geteilter Links (`vorschau.png`, Open Graph) |
-| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): die Ebenengruppen nach ITA (2016). Nicht von Hand ändern; `js/kern.js` bringt sie in die Form der App. |
+| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys-ts) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): die Ebenengruppen nach ITA (2016). Nicht von Hand ändern; `js/kern.js` bringt sie in die Form der App. |
 | `lib/common/`, `tools/common/` | Gemeinsame Grundlage aus [crystallography-common](https://github.com/manganite/crystallography-common) als Kopie mit fester Version (`lib/common/MANIFEST.json`): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge. Nicht von Hand ändern. |
 | `tests/` | Automatische Tests (Node, ohne Abhängigkeiten); gemeinsame Helfer der Tests in `tests/hilfen.mjs` |
 | `tsconfig.json` | Typprüfung mit TypeScript (JSDoc-Typen, kein Build-Schritt) |
@@ -226,7 +226,7 @@ Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher B
 node tools/common/sync.mjs ../crystallography-common
 ```
 
-Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
+Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys-ts) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
 
 ```bash
 node tools/common/sync.mjs --kern ../symcrys-X.Y.Z.tgz

@@ -9,8 +9,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Geändert
 
 - **Rechenkern:** Die Ecken der asymmetrischen Einheit kommen aus symcrys (aus den gedruckten Ungleichungen); die Erklärung der Bedingungen Teil für Teil bleibt in der App. Verhalten gleich.
-- **Rechenkern:** Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol der Wyckoff-Lage eines Punktes kommen aus symcrys (`bahn`, `stabilisator`, `lage` in `js/symmetrie.js`); das Einrasten auf eine Lage bleibt in der App (symcrys#85). Die frühere Rechnung steht in `tests/bisher.mjs` als Gegenprobe. Ergebnisse gleich, auch am Rand der Zelle; eine Lage zu bestimmen dauert etwas länger (an speziellen Lagen bis etwa 0,5 ms statt 0,03 ms, symcrys#86).
-- **Rechenkern** auf symcrys v0.9.0 (symcrys#31): Die Operationen der 17 Ebenengruppen, ihre Zentrierung und die Erzeugenden kommen aus symcrys (`lib/kern/`, `js/kern.js`) statt aus den Koordinaten in `js/ebenengruppen.js`; `tests/kern.test.mjs` vergleicht sie mit der bisherigen Rechnung. Bedienung, Bilder, Link-Adressen und Speicher bleiben gleich.
+- **Rechenkern:** Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol der Wyckoff-Lage eines Punktes kommen aus symcrys (`bahn`, `stabilisator`, `lage` in `js/symmetrie.js`); das Einrasten auf eine Lage bleibt in der App (symcrys-ts#85). Die frühere Rechnung steht in `tests/bisher.mjs` als Gegenprobe. Ergebnisse gleich, auch am Rand der Zelle; eine Lage zu bestimmen dauert etwas länger (an speziellen Lagen bis etwa 0,5 ms statt 0,03 ms, symcrys-ts#86).
+- **Rechenkern** auf symcrys v0.9.0 (symcrys-ts#31): Die Operationen der 17 Ebenengruppen, ihre Zentrierung und die Erzeugenden kommen aus symcrys (`lib/kern/`, `js/kern.js`) statt aus den Koordinaten in `js/ebenengruppen.js`; `tests/kern.test.mjs` vergleicht sie mit der bisherigen Rechnung. Bedienung, Bilder, Link-Adressen und Speicher bleiben gleich.
 - **README:** „Versionen und Releases“ verweist für die Stelle der Version auf den Leitfaden der Familie, Abschn. 9 (crystallography-common#167).
 
 ## [1.8.1] - 2026-11-22
@@ -20,7 +20,7 @@ Besser auffindbar: Titel mit den Begriffen, nach denen gesucht wird, dazu kanoni
 ### Geändert
 
 - **Auffindbarkeit** (crystallography-common#164; Leitfaden Abschn. 9): Titel mit den Begriffen, nach denen gesucht wird: „Symmetrie in der Ebene – die 17 Ebenengruppen interaktiv“, Skript, Quiz und Hilfe mit „– die 17 Ebenengruppen“ (Wortlaut Thomas, 22.11.2026); Beschreibungen von Skript und Quiz nennen die Bestimmung der Ebenengruppe, die des Skripts gekürzt (höchstens 160 Zeichen); im Kopf jeder Seite kanonische Adresse, Open Graph für die Vorschau geteilter Links (Bild `icons/vorschau.png`, das Vorschaubild des Repositorys, in der Offline-Liste) und strukturierte Daten (JSON-LD, schema.org `LearningResource`), geprüft in `tests/common.test.mjs`. Link-Adressen und Speicher bleiben gültig.
-- **Gemeinsame Grundlage** auf crystallography-common v0.25.0 (über v0.24.0): Prüfung des Kopfs (`tools/common/kopf-pruefen.mjs`); Übernahme des Rechenkerns symcrys mit `sync.mjs --kern` (für diese App noch ohne Wirkung, symcrys#31).
+- **Gemeinsame Grundlage** auf crystallography-common v0.25.0 (über v0.24.0): Prüfung des Kopfs (`tools/common/kopf-pruefen.mjs`); Übernahme des Rechenkerns symcrys mit `sync.mjs --kern` (für diese App noch ohne Wirkung, symcrys-ts#31).
 
 ## [1.8.0] - 2026-11-15
 
