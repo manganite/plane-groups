@@ -19,10 +19,10 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
   eine Vertiefung; jedes Kapitel hat mindestens 4 Fragen der Stufe 1 (Vertiefungskapitel haben nur Stufe 3).
 - Fragen nach Büchern: Antworten im Test mit dem Code der App nachrechnen (`tests/quiz-buecher.test.mjs`).
 - **Bildangaben:** `#…` Tafel A, `B#…` Tafel B (Muster); Endung `@k` setzt die Symbolgrösse;
-  `skizze:3m|2mm|4mm|6mm|kachel-p2` sind Skizzen aus dem Skript. Zerlegen nur mit `zerlege()` aus
+  `skizze:3m|2mm|4mm|6mm|kachel-p2` sind Skizzen aus dem Skript (`kachel-p2` ohne Drehpunkte, Abb. 7.6c). Zerlegen nur mit `zerlege()` aus
   `js/quiz-bild.js` (`hashAnwenden` verträgt das `@` nicht).
 - **Bilder:** Symbole, Linien und Achsennamen einheitlich (`K_FRAGE` 1,8, `K_ANTWORT` 2, `K_MUSTER` 1,15,
-  `K_SKIZZE` 1,25 in `js/quiz-bild.js`); Fähnchen nur im Muster mit `K_MUSTER`, in Tafel A folgen sie dem Gitter.
+  `K_SKIZZE` 1,25 in `js/quiz-bild.js`; die Kachel 1, sie füllt das Bild); Fähnchen nur im Muster mit `K_MUSTER`, in Tafel A folgen sie dem Gitter.
 - **Matrizen und Vektoren** in Quiztexten nur mit `mat()` aus `js/quiz-bank.js`. Keine Blockelemente in Frage- und
   Erklärtexten (Test). Hilfen dort: `ov()` Querstrich, `sym()` Symbol kursiv, `LZ` sammelt die Lernziele.
 
@@ -43,20 +43,24 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 ## Inhalt
 
 - **Modi** mit je einer Frage: verstehen („Ebenengruppen“), analysieren („Gitter und Basis“), gestalten („Muster
-  entwerfen“). Kein eigener Trainingsmodus; „Gitter und Basis“ zeigt dessen Schritte.
+  entwerfen“). Kein eigener Trainingsmodus für den Aufgabentyp aus
+  `docs/konzept-2d-app.md`, Abschn. 1a; „Gitter und Basis“ muss dessen Schritte zeigen.
   - **Beugung** gehört in eine eigene App (crystallography-common#73): hier keine Auslöschungen in den Kenndaten;
-    die „Reflection conditions“ der ITA nennt das Skript nur als Beschreibung der Seite.
+    die „Reflection conditions“ der ITA nennt das Skript nur als Beschreibung der Seite, mit Hinweis auf die
+    Beugung.
   - **Bestimmen** ist kein eigener Modus, sondern Skript und geführte Bestimmung (#38). Die Signatur nach Conway
     bestimmt man nur im Skript (#85); in den Kenndaten bleibt sie.
   - **Symmetriebruch** nur in „Gitter und Basis“; die anderen Modi ändern das Gitter nur innerhalb des
     Kristallsystems.
   - **Ein Gitterbereich für alle Modi** (`GITTER_BEREICH` in `js/zustand.js`: *b*/*a* 0,5–2, γ 60–150°). In
-    „Ebenengruppen“ bleibt die Gruppe die gewählte, auch wenn die Metrik zufällig höher ist.
+    „Ebenengruppen“ bleibt die Gruppe die gewählte, auch wenn die Metrik zufällig höher ist; der Hinweis im Abschnitt
+    „Gitter“ sagt es.
   - **„Darstellung“ gleich in allen Modi:** eine Karte unten in der Seitenleiste, dieselben Schalter, Felder und
     Link-Schlüssel (`GEMEINSAME_SCHALTER` in `js/zustand.js`), dazu Einrasten; Schalter nur von „Ebenengruppen“
     stehen nicht im Link der anderen Modi. Startwert `farb=1`; Abbildungen in Skript und Quiz geben
     `farben: false` ausdrücklich an. Die Tapete zeigt weder Zelle noch Symmetrieelemente; Bindungen folgen ihrem
-    eigenen Schalter. „Füllen“ in „Gitter und Basis“ ist ohne Motive gesperrt. Der Zoom von Tafel A rechnet in
+    eigenen Schalter. „Füllen“ in „Gitter und Basis“ füllt die asymmetrische Einheit
+    der bestimmten Gruppe und ist ohne Motive gesperrt. Der Zoom von Tafel A rechnet in
     allen Modi gleich (`zoomAusschnitt`); ohne verschobene Mitte ist sie das Objekt bzw. gewählte Motiv, sonst die
     Mitte der Zelle; beim Ziehen und Zeichnen bleibt der Ausschnitt stehen.
   - Erweiterungen: Escher #86 und #37, Oberflächen #39, zweifarbige Muster #40.
@@ -72,11 +76,11 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
   Nein-Gruppen gar keine Gleitspiegellinien (Test). Vorgabe „Dreiergruppen“ (*p*31*m*), Name ohne Gruppe.
   Dieselben Daten nutzen der Generator `leitfragen` und die geführte Bestimmung (#38).
 - **Quiz zu Kap. 8:** Kap. 8 hat keine Vertiefung, Links nur zu Stufe 1 und 2. Kein eigener Generator
-  „Muster → Gruppe“; `leitfragen` (Stufe 2) gibt die Antworten auf die Leitfragen (`leitAntworten` in
-  `js/quiz-gen.js`, unabhängig geprüft in `tests/bestimmen.test.mjs`). Fragen nennen das Diagramm „Flussdiagramm zur
-  Bestimmung der Ebenengruppe (Skript, Kap. 8)“ und die Leitfragen im Wortlaut von `LEITFRAGEN` (Test), nie nur als
+  „Muster → Gruppe“; `leitfragen` (Stufe 2) fragt aus den Antworten auf die Leitfragen nach der Gruppe; die
+  Antworten kommen aus den Symmetrieelementen (`leitAntworten` in `js/quiz-gen.js`, unabhängig geprüft in `tests/bestimmen.test.mjs`). Fragen nennen das Diagramm „Flussdiagramm zur
+  Bestimmung der Ebenengruppe (Skript, Kap. 8)“ (Satzbau frei) und die Leitfragen im Wortlaut von `LEITFRAGEN` (Test), nie nur als
   Nummer; kein Link auf das Diagramm vor dem Antworten.
-- **Conway** steht in Kap. 9, Vertiefungskapitel am Ende des Skripts (`data-level` am Kapitel, Anker `#conway`);
+- **Alles zur Signatur nach Conway** steht in Kap. 9, Vertiefungskapitel am Ende des Skripts (`data-level` am Kapitel, Anker `#conway`);
   Fragen sc-3-…. Abb. 9.1: Skizze `conway` mit `data-variante` 4*2, *x, o; Markierungen in accent2, Motive blau
   (tap=1), Elemente in Tinte (farb=0), Lagen aus `symmetrie.js`.
 - **Alhambra:** Archimedische Parkettierungen und Alhambra nur über den Begriff Parkettierung verbinden; dass
@@ -128,7 +132,8 @@ erscheint mit allen Operationen; die App bestimmt die Symmetrie des Musters nich
   passendes Gitter das Startgitter des Systems.
 - **Bindungen** wie in „Gitter und Basis“, standardmässig an; Skript- und Quizbilder geben `bindungen: false` an.
 - **Zeichnen** (Werkzeuge „Zeichnen“, „Radieren“, nur hier): Striche in Bruchkoordinaten, mit allen Operationen
-  vervielfältigt, Farbe wie bei den Motiven. **Nur im Speicher, nicht im Link.**
+  vervielfältigt, Farbe wie bei den Motiven. **Nur im Speicher, nicht im Link**; ein
+  Link lässt die Striche stehen.
 - **Prüfung der Bedienung** im Browser: `tools/entwurf-pruefen.mjs` (CI-Job `pdf`).
 - **Hilfen, Skript, Quiz:** 8 bis 12 Experimente in „Ebenengruppen“ und „Gitter und Basis“, in „Muster entwerfen“
   mindestens 5 (Ziel etwa 6; Test). Abbildungen in Kap. 7 und 9 laufen über `m=entwurf` mit einem Motiv in
@@ -171,10 +176,11 @@ erscheint mit allen Operationen; die App bestimmt die Symmetrie des Musters nich
   die Legende. Ein Link oder Speicher mit mehreren Erklärungen ergibt für alle den Startwert.
 - **„Herkunft der Elemente“:** Zustand und Link `herkunft`, Texte `js/herkunft-text.js`, Rechnung `js/herkunft.js`,
   Bedienelement `erkl-herkunft`. Ein gewähltes Element (`erkl`) gibt es nur mit ihr; Links mit `erkl` brauchen
-  `herkunft=1` (`tests/links-erklaerung.test.mjs`). Ohne Elemente ist sie gesperrt, bleibt gewählt. Die Leiste
+  `herkunft=1` (`tests/links-erklaerung.test.mjs`). Ohne Elemente ist sie gesperrt, bleibt aber
+  gewählt, und das gewählte Element wird nicht gezeichnet, bis die Elemente wieder an sind. Die Leiste
   zeigt ohne Element den Hinweis, mit Element dessen Namen; Abspielen wiederholt den Ablauf.
 - **Zoom und Verschieben** (`js/zoom.js`): beide Tafeln mit Mausrad, zwei Fingern und −, +, Einpassen im Kopf; kein
-  Regler. Tafel A verschieben: Ziehen ins Leere mit „Wählen und ziehen“, zwei Finger, Leertaste + Ziehen,
+  Regler. Tafel A verschieben: Ziehen ins Leere mit „Wählen und ziehen“, zwei Finger, Leertaste + Ziehen (auch beim Zeichnen),
   Pfeiltasten (`tabindex`). Tafel B zoomt um die Mitte der Zelle, nicht verschiebbar. Wert in % zwischen − und +
   (entfällt zwischen 720 und 1100 px; auf dem Telefon keine Knöpfe). Zoom in Link und Speicher (`zoomA`, `zoomB`),
   die Mitte nur im Speicher; ein Link lässt sie stehen, `zoomAusschnitt` hält sie in der ganzen Ansicht. Bereich
@@ -183,13 +189,16 @@ erscheint mit allen Operationen; die App bestimmt die Symmetrie des Musters nich
 
 ## Experimente
 
-- Das Objekt liegt nach Möglichkeit auf einem Symmetrieelement im Innern der Zelle, nicht auf ihrem Rand
-  (`tests/ablauf.test.mjs`). Das anteilige Zählen übt das Experiment „Anteilig zählen“ (Kap. 1).
+- In Experimenten zur Zähligkeit liegt das Objekt nach Möglichkeit auf einem Symmetrieelement im Innern der Zelle,
+  nicht auf ihrem Rand (`tests/ablauf.test.mjs`). Das anteilige Zählen übt das Experiment „Anteilig zählen“
+  (Kap. 1); erzeugte Varianten (Lagen in #108) sind nicht beauftragt.
 - Jedes hat ein `kapitel` (das, in dem es vor allem übt), je Modus in der Reihenfolge der Kapitel („Spiegellinie
   oder Gleitspiegellinie“ Kap. 5).
-- **„Muster entwerfen“:** je eine Fehlvorstellung zur gewählten Gruppe. Eine Handlung bleibt im Modus (ein
+- **„Muster entwerfen“:** je eine Fehlvorstellung zur gewählten Gruppe (ein Atom in *p*1 hat schon die
+  Symmetrie *p*2), zur Gleitspiegellinie (keine spezielle Lage), zur Zentrierung (mehr Bilder als Operationen der
+  Punktgruppe) und zur Ausrichtung eines Motivs auf einer Spiegellinie. Eine Handlung bleibt im Modus (ein
   Moduswechsel beendet das Experiment). Atome in der Gleitspiegel-Aufgabe mit `bind=0`.
-- **Erzeugte Experimente** (`js/experimente.js`): „An wie vielen Stellen?“ fragt je Wyckoff-Lage (ausser p1) nach
+- **Erzeugte Experimente** (`js/experimente.js`): „An wie vielen Stellen?“ fragt je Wyckoff-Lage jeder Ebenengruppe (ausser p1) nach
   der Zähligkeit; Lagen, deren Punkte immer ein Bild auf Kante oder Ecke haben, entfallen (Liste: #108). Die App
   wählt den Punkt, dessen Bilder am weitesten auseinander, vom Rand und von den übrigen Elementen weg liegen;
   Koordinaten als Brüche mit Nenner 5, 8, 10 oder 12; wo die Bilder eng liegen, `og=0.5`.
