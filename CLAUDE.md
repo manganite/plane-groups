@@ -315,6 +315,9 @@ für diese App gilt.
   - **Reihenfolge der Elemente** (Wahl beim Umsetzen): Drehpunkte nach Koordinaten, Linien nach Richtung (wie
     symcrys), darin die ursprungsnächste zuerst, weil „Herkunft der Elemente“ die Elemente auflistet und je Klasse
     gleichwertiger das erste nennt.
+  - **Sichtbare Änderungen angenommen** (Thomas, 24.12.2026, PR #191): Beim Einrasten gewinnt nahe einer Kreuzung
+    meist die nähere Linie; in „Herkunft der Elemente“ ist die Liste teils anders geordnet, in *p*3*m*1 und *p*6*mm*
+    mit einer anderen gleichwertigen Gleitspiegellinie.
 - **Daten getrennt vom Code** (6.11.2026, #55, Leitfaden Abschn. 9): Datendateien sind `ebenengruppen.js`,
   `symbole.js`, `bestimmen.js`, `quiz-bank.js`, `hilfetexte.js`, `hilfe-anleitung.js` (Texte der Hilfeseite,
   crystallography-common#114), `vorgaben.js`. Je Fall entschieden:
