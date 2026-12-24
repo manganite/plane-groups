@@ -69,8 +69,8 @@ for (const d of EBENENGRUPPEN) {
   });
 }
 
-// Am Rand der Zelle: Koordinaten nahe 1 werden in der Bahn wie bisher zu 0. symcrys setzt die Bilder eines Punktes
-// innerhalb der Toleranz auf seine Lage, die bisherige Rechnung nicht; deshalb der Vergleich auf 9 Stellen.
+// Am Rand der Zelle: Koordinaten nahe 1 werden in der Bahn wie bisher zu 0. symcrys setzt den Punkt innerhalb der
+// Toleranz auf seine Lage und bildet die Bahn von dort, die bisherige Rechnung nicht; deshalb der Vergleich auf 9 Stellen.
 test('Bahn am Rand der Zelle wie bisher', () => {
   const runden = (/** @type {readonly (readonly number[])[]} */ punkte) => punkte.map((p) => p.map((v) => Math.round(v * 1e9) / 1e9));
   for (const [sym, p] of /** @type {[string, [number, number]][]} */ ([['p2mm', [1 - 1e-12, 0.3]], ['p2', [1e-12, 0]], ['p4mm', [0.5, 1 - 1e-11]], ['p6mm', [1 - 1e-12, 1 - 1e-12]], ['c2mm', [0.25, 1 - 1e-12]]])) {

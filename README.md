@@ -192,7 +192,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `js/zoom.js` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
 | `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: Angaben, die sich nicht berechnen lassen, und die Abschrift der ITA (2006), die die Texte der Schritte nutzen und `tests/kern.test.mjs` als Gegenprobe zu symcrys |
 | `js/symmetrie.js` | Rechnung der App: Operationen, Verknüpfung, Symmetrieelemente, Lagen; die Operationen der Gruppen kommen aus symcrys (`js/kern.js`) |
-| `js/kern.js` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/plane.js`) in der Form der App |
+| `js/kern.js` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
 | `js/asymmetrie.js` | Asymmetrische Einheit aus den Bedingungen der ITA-Seite |
 | `js/zeichnung.js` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
 | `js/text.js`, `js/symbole.js` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |

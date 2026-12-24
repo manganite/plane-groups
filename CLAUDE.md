@@ -307,8 +307,8 @@ für diese App gilt.
   bleibt wie bisher. Zweiter Schritt: Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol eines Punktes
   (`bahn`, `stabilisator`, `lage`); die frühere Rechnung steht in `tests/bisher.mjs`. **Einrasten bleibt vorerst in
   der App** (Thomas, 22.11.2026, symcrys-ts#85): Die App rastet auf die speziellste Lage nach dem Abstand des Punktes zur
-  Lage, symcrys prüft den Abstand der Bilder (bei Spiegellinien und 2-zähligen Punkten halber Radius, in hexagonalen
-  Gittern andere Projektion); symcrys bekommt eine Funktion mit dem Kriterium der App, dann wechselt das Einrasten.
+  Lage, die damalige Bibliothek den Abstand der Bilder; sie sollte eine Funktion mit dem Kriterium der App bekommen.
+  symcrys 0.18.1 misst den Abstand zur Lage (je Koordinate); die Umstellung des Einrastens folgt mit plane-groups#187.
   Ebenso bleibt `art()` (Beschreibung beliebiger Operationen, Normale der Linien) bis symcrys-ts#84. Dritter Schritt:
   die Ecken der asymmetrischen Einheit (`gruppe().ae`). Die Bedingungen der ITA einzeln (Erklärung der gedruckten
   Ungleichungen, `js/asymmetrie.js`, Link `aet`) bleiben in der App: Sie zeigen den gedruckten Text Teil für Teil,

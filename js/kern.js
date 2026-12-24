@@ -62,7 +62,8 @@ export function kernErzeugende(symbol) {
 
 /**
  * Bahn eines Punktes: die verschiedenen Bilder in [0, 1)², in der Reihenfolge der Operationen, die sie zuerst
- * ergeben; Bilder innerhalb der Toleranz tol (modulo Gitter) gelten als gleich.
+ * ergeben. symcrys setzt den Punkt zuerst auf die Lage, die innerhalb der Toleranz tol liegt (je Koordinate modulo
+ * Gitter), und bildet die Bahn von dort.
  * @param {string} symbol @param {Vec2} p @param {number} tol
  * @returns {Vec2[]}
  */
@@ -71,8 +72,8 @@ export function kernBahn(symbol, p, tol) {
 }
 
 /**
- * Lagesymmetrie eines Punktes: die Nummern der Operationen (in `alle` von kernOperationen), die ihn modulo Gitter
- * festhalten; symcrys schliesst sie zu einer Gruppe ab und setzt den Punkt auf deren Fixraum (bei tol > 0).
+ * Lagesymmetrie eines Punktes: die Nummern der Operationen (in `alle` von kernOperationen), die die Lage modulo
+ * Gitter festhalten, auf die symcrys den Punkt innerhalb der Toleranz tol setzt.
  * @param {string} symbol @param {Vec2} p @param {number} tol
  * @returns {number[]}
  */
