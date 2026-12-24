@@ -8,6 +8,7 @@ import {
   liesOp, opText, elemente, stabilisator, lage, bahn, mod1, art, punktAufLage,
 } from '../js/symmetrie.js';
 import { lagesymbolBisher } from './bisher.mjs';
+import { ita2006 } from './ita2006.mjs';
 
 // Reproduzierbarer Zufall (LCG), damit Fehlschläge nachvollziehbar sind
 function zufall(seed = 12345) {
@@ -33,7 +34,7 @@ test('Kristallsysteme und Bravais-Gitter: 4 Systeme, 5 Gitter', () => {
 });
 
 test('Lesen und Schreiben der Koordinatenpaare ist umkehrbar', () => {
-  for (const d of EBENENGRUPPEN) for (const s of d.ops) assert.equal(opText(liesOp(s)), s, `${d.symbol}: ${s}`);
+  for (const d of EBENENGRUPPEN) for (const s of ita2006(d.symbol).ops) assert.equal(opText(liesOp(s)), s, `${d.symbol}: ${s}`);
 });
 
 for (const id of ALLE) {
@@ -46,12 +47,12 @@ for (const id of ALLE) {
     }
     // keine Doppelten
     reps.forEach((a, i) => reps.forEach((b, j) => { if (i < j) assert.ok(!gleichModGitter(a, b), `${id}: doppelt`); }));
-    const allgemein = g.daten.wyckoff[0];
+    const allgemein = g.wyckoff[0];
     assert.equal(allgemein.sym, '1');
     assert.equal(allgemein.n, g.ordnung, `${id}: Zähligkeit der allgemeinen Lage`);
     assert.equal(allgemein.koord.length * g.zentr.length, g.ordnung);
     // die Koordinaten der allgemeinen Lage sind genau die Operationen
-    assert.deepEqual(allgemein.koord, g.daten.ops);
+    assert.deepEqual(allgemein.koord, ita2006(id).ops);
   });
 
   test(`${id}: die Erzeugenden nach ITA erzeugen die ganze Gruppe`, () => {
@@ -63,11 +64,10 @@ for (const id of ALLE) {
 
   test(`${id}: Beschreibung der Operationen wie in ITA „Symmetry operations“`, () => {
     const g = gruppe(id);
-    assert.deepEqual(g.ops.map(beschreibe), g.daten.opsText);
-    if (g.daten.zentrText) {
-      const z = translation(g.zentr[1]);
-      assert.deepEqual(g.ops.map((op) => beschreibe(verknuepfen(z, op))), g.daten.zentrText);
-    }
+    const ita = ita2006(id);
+    assert.deepEqual(g.opsText, ita.opsText);
+    assert.deepEqual(g.zentrText, ita.zentrText ?? null);
+    assert.equal(g.zentr.length, ita.zentrierung?.length ?? 1);
   });
 
   test(`${id}: Punktgruppe`, () => {
@@ -77,10 +77,10 @@ for (const id of ALLE) {
   test(`${id}: Wyckoff-Lagen: Zähligkeit, Lagesymmetrie und Koordinaten wie in ITA`, () => {
     const g = gruppe(id);
     const rnd = zufall(g.daten.nr);
-    const buchstaben = g.daten.wyckoff.map((w) => w.b);
+    const buchstaben = g.wyckoff.map((w) => w.b);
     // Buchstaben von unten nach oben ohne Lücke: a, b, c, …
     assert.deepEqual([...buchstaben].reverse(), buchstaben.map((_, i) => String.fromCharCode(97 + i)));
-    for (const w of g.daten.wyckoff) {
+    for (const w of g.wyckoff) {
       assert.equal(w.koord.length * g.zentr.length, w.n, `${id} ${w.b}: Zahl der Koordinaten`);
       for (let versuch = 0; versuch < 5; versuch++) {
         const q = [0.05 + 0.4 * rnd(), 0.05 + 0.4 * rnd()]; // freie Parameter, nicht speziell
@@ -170,7 +170,7 @@ test('Lage: nahe einer speziellen Lage wird eingerastet, Angaben passen zusammen
   const rnd = zufall(7);
   for (const id of ALLE) {
     const g = gruppe(id);
-    for (const w of g.daten.wyckoff.slice(1)) {
+    for (const w of g.wyckoff.slice(1)) {
       const q = [0.05 + 0.4 * rnd(), 0.05 + 0.4 * rnd()];
       const o = liesOp(w.koord[0]);
       const p = [o.R[0][0] * q[0] + o.R[0][1] * q[1] + o.t[0], o.R[1][0] * q[0] + o.R[1][1] * q[1] + o.t[1]];
@@ -189,8 +189,8 @@ test('punktAufLage: jede Lage von jedem Ausgangspunkt aus erreichbar (Review PR 
   for (const id of ALLE) {
     const g = gruppe(id);
     /** @type {import('../lib/common/js/typen.js').Vec2[]} */
-    const starts = [[0.12, 0.31], ...g.daten.wyckoff.map((w) => punktAufLage(g, w.b, [0.12, 0.31]))];
-    for (const p of starts) for (const w of g.daten.wyckoff) {
+    const starts = [[0.12, 0.31], ...g.wyckoff.map((w) => punktAufLage(g, w.b, [0.12, 0.31]))];
+    for (const p of starts) for (const w of g.wyckoff) {
       assert.equal(lage(g, punktAufLage(g, w.b, p)).buchstabe, w.b, `${id}: ${w.b} von (${p})`);
     }
   }

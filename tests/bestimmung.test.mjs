@@ -31,8 +31,8 @@ function struktur(id) {
   const punkte = [];
   for (const op of g.alle) for (const m of motiv([0.137, 0.291])) punkte.push({ p: anwenden(op, m.p), art: m.art });
   // eine spezielle Lage mit eigener Art (falls vorhanden): Bahn eines Punktes auf ihr
-  const w = d.wyckoff[d.wyckoff.length - 1];
-  if (w !== d.wyckoff[0]) {
+  const w = gruppe(d.symbol).wyckoff[gruppe(d.symbol).wyckoff.length - 1];
+  if (w !== gruppe(d.symbol).wyckoff[0]) {
     const s = punktAufLage(g, w.b, [0.21, 0.37]);
     for (const op of g.alle) punkte.push({ p: anwenden(op, s), art: 'W' });
   }
@@ -87,8 +87,8 @@ for (const d of EBENENGRUPPEN) {
 // p2), mit denen die Lagen a–d die Buchstaben tauschen. Gleich bleiben Zähligkeit und Lagesymmetrie.
 test('Spezielle Lage: Die Punkte der Art W sitzen nach der Bestimmung auf einer gleichwertigen Lage', () => {
   for (const d of EBENENGRUPPEN) {
-    const w = d.wyckoff[d.wyckoff.length - 1];
-    if (w === d.wyckoff[0]) continue;
+    const w = gruppe(d.symbol).wyckoff[gruppe(d.symbol).wyckoff.length - 1];
+    if (w === gruppe(d.symbol).wyckoff[0]) continue;
     const r = bestimmt(umgestellt(struktur(d.symbol), [[1, 0], [0, 1]], [0.3, 0.6], 0));
     const p = /** @type {{ p: Vec2 }} */ (r.punkte.find((q) => q.art === 'W')).p;
     const l = lage(gruppe(d.symbol), p, 1e-6);

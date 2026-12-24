@@ -21,7 +21,7 @@ const FARBEN = { paper: '#fff', ink: '#000', muted: '#888', line: '#ccc', accent
 /** Symmetrie einer Struktur (die Tests erwarten immer ein Ergebnis). @param {Struktur} s */
 const symmetrie = (s) => /** @type {Bestimmung} */ (strukturSymmetrie(s));
 /** Allgemeine Lage: die Wyckoff-Lage mit der grössten Zähligkeit. @param {import('../js/symmetrie.js').Gruppe} g */
-const allgemein = (g) => g.daten.wyckoff.reduce((a, w) => (w.n > a.n ? w : a));
+const allgemein = (g) => g.wyckoff.reduce((a, w) => (w.n > a.n ? w : a));
 /** Gleiche Mengen von Motiven (jedes in der anderen Menge gefunden, gleich viele). @param {Basiseintrag[]} a @param {Basiseintrag[]} b */
 const gleicheMengen = (a, b) => a.length === b.length && a.every((x) => b.some((y) => gleichesMotiv(x, y, 1e-6)));
 
@@ -64,7 +64,7 @@ test('jede Wyckoff-Lage aller 17 Gruppen: ein Atom darauf hat so viele Bilder wi
     const M = metrik(gitter);
     // ein Fähnchen in allgemeiner Lage hält die Gruppe fest, das Atom (Symmetrie ∞m) passt auf jede Lage
     const fahne = motivBahn(g, M, { motiv: 'fahne', farbe: 0, p: punktAufLage(g, allgemein(g).b, [0.137, 0.291]), winkel: grad(17) });
-    for (const w of d.wyckoff) {
+    for (const w of g.wyckoff) {
       const atom = motivBahn(g, M, { motiv: 'atom', farbe: 1, p: punktAufLage(g, w.b, [0.21, 0.37]), winkel: grad(0) });
       assert.equal(atom.length, w.n, `${d.symbol} ${w.b}`);
       assert.equal(symmetrie({ ...gitter, basis: [...fahne, ...atom] }).symbol, d.symbol, `${d.symbol} ${w.b}`);
