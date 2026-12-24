@@ -12,7 +12,7 @@ import { KAPITEL, SPEICHER } from '../js/quiz-kapitel.js';
 import {
   kandidaten, zaehlen, ziehen, stellen, pruefen, rng, GEN_ANTEIL, GEN_GESAMT,
 } from '../lib/common/js/quiz-core.js';
-import { EBENENGRUPPEN, ebenengruppe } from '../js/ebenengruppen.js';
+import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { gruppe, elemente, lage } from '../js/symmetrie.js';
 import { startzustand, hashAnwenden } from '../js/zustand.js';
 import { VORGABEN } from '../js/vorgaben.js';
@@ -178,7 +178,7 @@ test('Erzeugte Fragen: richtige Antworten aus den Daten der App', () => {
     assert.equal(q.pruefung?.buchstabe, b, p);
     const z = startzustand(); hashAnwenden(z, zerlege(/** @type {string} */ (q.bild)).hash);
     const l = lage(gruppe(symbol), z.punkt);
-    const w = /** @type {import('../js/ebenengruppen.js').Wyckoff} */ (ebenengruppe(symbol).wyckoff.find((x) => x.b === b));
+    const w = /** @type {import('../js/ebenengruppen.js').Wyckoff} */ (gruppe(symbol).wyckoff.find((x) => x.b === b));
     assert.equal(l.buchstabe, b, p);
     assert.equal(l.zaehligkeit, w.n, p);
     assert.match(text(q.antworten[0]), new RegExp(`^Zähligkeit ${w.n}, Lagesymmetrie ${w.sym.replace(/\./g, '') || '1'}$`), p);

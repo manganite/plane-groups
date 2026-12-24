@@ -128,7 +128,7 @@ function erzeugendeNummer(g, op) {
   /** @param {Op} o */
   const gleich = (o) => o.R.every((r, i) => r.every((v, j) => v === op.R[i][j])) && o.t.every((v, i) => nahe(v, op.t[i]));
   const i = g.ops.findIndex(gleich);
-  return i >= 0 && g.daten.erzeugende.includes(i + 1) ? i + 1 : 0;
+  return i >= 0 && g.erzeugendeNr.includes(i + 1) ? i + 1 : 0;
 }
 
 /** @param {Gruppe} g @param {Erklaerung} d @param {Metrik} M @param {number} phase */

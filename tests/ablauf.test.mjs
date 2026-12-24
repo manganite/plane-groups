@@ -175,7 +175,7 @@ test('Erzeugte Experimente: Zähligkeit stimmt für jede Lage mit der App, Bilde
   const fragen = new Set(params.map((p) => variante(ZAEHLIGKEIT, p).schritte[0].frage));
   assert.equal(fragen.size, params.length, 'keine zwei gleichen Fragen');
   // die Regel aus den Daten (feste Koordinate 0) stimmt mit der Rechnung; ausgelassen sind sonst nur Doppelte im Wortlaut
-  for (const e of EBENENGRUPPEN) for (const w of e.wyckoff) {
+  for (const e of EBENENGRUPPEN) for (const w of gruppe(e.symbol).wyckoff) {
     if (e.symbol === 'p1') continue;
     const g = gruppe(e.symbol);
     const rand = [[0.21, 0.37], [0.13, 0.41], [0.29, 0.07]].map((q) => punktAufLage(g, w.b, /** @type {[number, number]} */ (q)));

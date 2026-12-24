@@ -190,8 +190,8 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `index.html`, `js/main.js` | Oberfläche und Steuerung der App: Zustand, Bedienelemente, Tafeln, Kenndaten |
 | `js/zustand.js` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
 | `js/zoom.js` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
-| `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: Angaben, die sich nicht berechnen lassen, und die Abschrift der ITA (2006), die die Texte der Schritte nutzen und `tests/kern.test.mjs` als Gegenprobe zu symcrys |
-| `js/symmetrie.js` | Rechnung der App: Operationen, Verknüpfung, Symmetrieelemente, Lagen; die Operationen der Gruppen kommen aus symcrys (`js/kern.js`) |
+| `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung, Ungleichungen der asymmetrischen Einheit) |
+| `js/symmetrie.js` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`js/kern.js`) |
 | `js/kern.js` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
 | `js/asymmetrie.js` | Asymmetrische Einheit aus den Bedingungen der ITA-Seite |
 | `js/zeichnung.js` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
@@ -240,7 +240,7 @@ node tools/common/sync.mjs --kern ../symcrys-X.Y.Z.tgz
 node --test tests/*.test.mjs
 ```
 
-Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Offline-Liste), die Kopien der gemeinsamen Dateien und des Rechenkerns, die Ebenengruppen aus symcrys gegen die bisherige Rechnung der App und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint und der PDF-Fassung des Skripts.
+Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Offline-Liste), die Kopien der gemeinsamen Dateien und des Rechenkerns, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.mjs`) und die frühere Rechnung der App (`tests/bisher.mjs`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint und der PDF-Fassung des Skripts.
 
 Typprüfung und ESLint (die Typen stehen als JSDoc-Kommentare im Code, die Regeln für ESLint in `tools/common/eslint-basis.mjs`; Versionen wie in den Jobs `typen` und `lint` in `.github/workflows/ci.yml`, alle Pakete in einem Befehl, sonst entfernt npm die zuvor installierten):
 

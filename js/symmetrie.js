@@ -1,4 +1,5 @@
-// Rechenkern der Ebenengruppen: Operationen, Verknüpfung, Symmetrieelemente, Lagen.
+// Ebenengruppen, wie die App mit ihnen rechnet: Operationen, Verknüpfung, Symmetrieelemente, Lagen. Was die
+// Kristallographie dahinter ist (Art der Operationen, Elemente, Wyckoff-Lagen), rechnet symcrys (js/kern.js).
 //
 // Eine Operation ist { R, t } mit der Matrix R (2×2, ganzzahlig) und der Translation t, beide in
 // Bruchkoordinaten: x' = R·x + t. Verknüpfung „a ∘ b“ heisst: zuerst b, dann a.
@@ -6,7 +7,10 @@
 // der Operationen Abschn. 11.1.2, orientierte Lagesymmetrie Abschn. 2.2.12.
 
 import { ebenengruppe } from './ebenengruppen.js';
-import { kernAsymmetrischeEinheit, kernBahn, kernErzeugende, kernLagesymmetrie, kernOperationen, kernWyckoff } from './kern.js';
+import {
+  kernArt, kernAsymmetrischeEinheit, kernBahn, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie, kernOperationen,
+  kernWyckoffLagen,
+} from './kern.js';
 
 /** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
 /** @import { Ebenengruppe, Wyckoff } from './ebenengruppen.js' */
@@ -20,7 +24,8 @@ import { kernAsymmetrischeEinheit, kernBahn, kernErzeugende, kernLagesymmetrie, 
  */
 /**
  * Ebenengruppe als Rechenobjekt (gruppe()).
- * @typedef {{ daten: Ebenengruppe, ops: Op[], zentr: Vec2[], alle: Op[], ordnung: number, ae: Vec2[] }} Gruppe
+ * @typedef {{ daten: Ebenengruppe, ops: Op[], zentr: Vec2[], alle: Op[], ordnung: number, ae: Vec2[], wyckoff: Wyckoff[],
+ *   opsText: string[], zentrText: string[] | null, erzeugendeNr: number[] }} Gruppe
  */
 /** Drehpunkt in der Zelle mit der höchsten Zähligkeit an diesem Punkt. @typedef {{ punkt: Vec2, n: number }} Drehpunkt */
 /**
@@ -206,6 +211,9 @@ const cache = new Map();
  *   zentr      Zentrierungstranslationen (immer mit [0, 0])
  *   alle       alle Nebenklassen nach den ganzzahligen Translationen: ops × zentr, t in [0, 1)
  *   ae         Ecken der asymmetrischen Einheit (Gegenuhrzeigersinn, ab der untersten)
+ *   wyckoff    Wyckoff-Lagen in der Reihenfolge der ITA; wyckoff[0].koord sind die Koordinaten zu ops
+ *   opsText    ITA „Symmetry operations“ zu ops; zentrText bei c-Gruppen für den (½, ½)+ Satz, sonst null
+ *   erzeugendeNr  Nummern (ab 1) der Erzeugenden in ops, ohne die Gittertranslationen
  * @param {string | number} id Symbol (z. B. 'p2mg') oder Nummer
  * @returns {Gruppe}
  */
@@ -214,7 +222,14 @@ export function gruppe(id) {
   const da = cache.get(daten.nr);
   if (da) return da;
   const { ops, alle, zentr } = kernOperationen(daten.symbol);
-  const g = { daten, ops, zentr, alle, ordnung: alle.length, ae: kernAsymmetrischeEinheit(daten.symbol) };
+  const g = {
+    daten, ops, zentr, alle, ordnung: alle.length, ae: kernAsymmetrischeEinheit(daten.symbol),
+    wyckoff: kernWyckoffLagen(daten.symbol),
+    opsText: ops.map(beschreibe),
+    zentrText: zentr.length > 1 ? ops.map((op) => beschreibe(verknuepfen(translation(zentr[1]), op))) : null,
+    erzeugendeNr: kernErzeugende(daten.symbol).filter((e) => !matGleich(e.R, IDENTITAET))
+      .map((e) => ops.findIndex((op) => gleichModGitter(op, e)) + 1),
+  };
   cache.set(daten.nr, g);
   return g;
 }
@@ -250,34 +265,8 @@ function drehZaehligkeit(R) {
 // Art und Lage einer Operation (ITA Abschn. 11.1.2)
 // ---------------------------------------------------------------------------------------------
 
-/** Kleinster ganzzahliger Vektor in Richtung v (Vorzeichen: erste von 0 verschiedene Komponente positiv). @param {Vec2} v @returns {Vec2} */
-function primitiv(v) {
-  const a = Math.round(v[0]); const b = Math.round(v[1]);
-  /** @type {(x: number, y: number) => number} */
-  const ggt = (x, y) => (y === 0 ? Math.abs(x) : ggt(y, x % y));
-  const g = ggt(a, b) || 1;
-  /** @type {Vec2} */
-  let d = [a / g, b / g];
-  if (d[0] < 0 || (d[0] === 0 && d[1] < 0)) d = [-d[0], -d[1]];
-  return [d[0] + 0, d[1] + 0]; // −0 vermeiden
-}
-
-/** Nicht verschwindende Spalte einer 2×2-Matrix (für Rang 1). @param {Mat2} M @returns {Vec2} */
-function spalte(M) {
-  if (!nahe(M[0][0], 0) || !nahe(M[1][0], 0)) return [M[0][0], M[1][0]];
-  return [M[0][1], M[1][1]];
-}
-
-/** Löst (I − R)·p = s für eine Drehung (eindeutiger Fixpunkt). @param {Mat2} R @param {Vec2} s @returns {Vec2} */
-function fixpunkt(R, s) {
-  /** @type {Mat2} */
-  const A = [[1 - R[0][0], -R[0][1]], [-R[1][0], 1 - R[1][1]]];
-  const d = det(A);
-  return [(A[1][1] * s[0] - A[0][1] * s[1]) / d, (-A[1][0] * s[0] + A[0][0] * s[1]) / d];
-}
-
 /**
- * Art der Operation:
+ * Art der Operation (aus symcrys):
  *   { art: '1' }                                  Identität
  *   { art: 't', t }                               Translation
  *   { art: 'dreh', n, sinn: '+'|'-'|'', punkt }   Drehung um punkt (Sinn: + dreht a nach b)
@@ -288,28 +277,7 @@ function fixpunkt(R, s) {
  * @returns {Art}
  */
 export function art(op) {
-  const { R, t } = op;
-  if (nahe(det(R), 1)) {
-    const n = drehZaehligkeit(R);
-    if (n === 1) return nahe(t[0], 0) && nahe(t[1], 0) ? { art: '1' } : { art: 't', t: [...t] };
-    const sinn = n === 2 ? '' : (R[1][0] > 0 ? '+' : '-');
-    return { art: 'dreh', n, sinn, punkt: fixpunkt(R, t) };
-  }
-  // Spiegelung: R² = I. Richtung der Linie: Eigenvektor zu +1 (Spalte von R + I),
-  // Normale: Eigenvektor zu −1 (Spalte von R − I). Gleitkomponente w = (t + R·t)/2.
-  const richtung = primitiv(spalte([[R[0][0] + 1, R[0][1]], [R[1][0], R[1][1] + 1]]));
-  const normale = primitiv(spalte([[R[0][0] - 1, R[0][1]], [R[1][0], R[1][1] - 1]]));
-  const Rt = matVec(R, t);
-  /** @type {Vec2} */
-  const w = [(t[0] + Rt[0]) / 2, (t[1] + Rt[1]) / 2];
-  const s = [t[0] - w[0], t[1] - w[1]]; // (I − R)·p = s, s ist parallel zur Normalen
-  // Punkt auf der Linie: p = λ·m mit (I − R)·m = 2m für m ∥ Normale
-  const m = normale;
-  const lam = Math.abs(m[0]) > Math.abs(m[1]) ? s[0] / (2 * m[0]) : s[1] / (2 * m[1]);
-  /** @type {Vec2} */
-  const punkt = [lam * m[0], lam * m[1]];
-  const gleitet = !nahe(w[0], 0) || !nahe(w[1], 0);
-  return { art: gleitet ? 'gleit' : 'spiegel', richtung, normale, punkt, gleit: w };
+  return kernArt(op);
 }
 
 /** Linie (Punkt und Richtung) in ITA-Schreibweise: „0,y“, „x,1/4“, „x,-x“, „x+1/2,-x“, „2x,x“. @param {Vec2} punkt @param {Vec2} richtung */
@@ -379,66 +347,38 @@ export function clipLinie(punkt, richtung, box = [0, 0, 1, 1]) {
 }
 
 /**
- * Alle Symmetrieelemente, die die Elementarzelle [0, 1]² treffen (Rand eingeschlossen):
+ * Alle Symmetrieelemente, die die Elementarzelle [0, 1]² treffen (Rand eingeschlossen), aus symcrys:
  *   drehpunkte: { punkt, n }        n = höchste Zähligkeit an diesem Punkt
  *   linien:     { art: 'spiegel'|'gleit', punkt, richtung, normale, gleit, strecke }
  * Jedes Element erscheint einmal; Kopien durch ganzzahlige Translationen innerhalb der Zelle
- * (z. B. Drehpunkte an allen vier Ecken) sind eigene Einträge, wie im Diagramm der ITA.
+ * (z. B. Drehpunkte an allen vier Ecken) sind eigene Einträge, wie im Diagramm der ITA. Von den Linien bleiben die,
+ * die in der Zelle mehr als einen Punkt haben; strecke ist der Abschnitt in der Zelle, punkt seine Mitte.
  * @param {Gruppe} g
  * @returns {{ drehpunkte: Drehpunkt[], linien: Linie[] }}
  */
 export function elemente(g) {
-  /** @type {Drehpunkt[]} */
-  const drehpunkte = [];
-  // Linien im Aufbau: Spiegelung und Gleitung auf derselben Linie werden gesammelt, die Art erst am Schluss bestimmt
-  /** @type {{ punkt: Vec2, richtung: Vec2, normale: Vec2, strecke: [Vec2, Vec2], spiegel: boolean, gleitet: Vec2 | null }[]} */
-  const gesammelt = [];
-  for (const op of g.alle) {
-    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
-      /** @type {Op} */
-      const o = { R: op.R, t: [op.t[0] + i, op.t[1] + j] };
-      const a = art(o);
-      if (a.art === 'dreh') {
-        const p = a.punkt;
-        if (p[0] < -EPS || p[0] > 1 + EPS || p[1] < -EPS || p[1] > 1 + EPS) continue;
-        const da = drehpunkte.find((d) => nahe(d.punkt[0], p[0]) && nahe(d.punkt[1], p[1]));
-        if (da) da.n = Math.max(da.n, a.n);
-        else drehpunkte.push({ punkt: [p[0] + 0, p[1] + 0], n: a.n });
-      } else if (a.art === 'spiegel' || a.art === 'gleit') {
-        const strecke = clipLinie(a.punkt, a.richtung);
-        if (!strecke || (nahe(strecke[0][0], strecke[1][0]) && nahe(strecke[0][1], strecke[1][1]))) continue;
-        // Gleitkomponente modulo der Gitterperiode entlang der Linie
-        const d = a.richtung;
-        const per = gitterperiode(g, d);
-        const mu = (Math.abs(d[0]) > Math.abs(d[1]) ? a.gleit[0] / d[0] : a.gleit[1] / d[1]) / per;
-        const rest = mu - Math.round(mu);
-        const istSpiegel = nahe(rest, 0);
-        /** @type {Vec2} */
-        const gleit = istSpiegel ? [0, 0] : [d[0] * per / 2, d[1] * per / 2];
-        // gleiche Linie? (Normale gleich, Punkt auf der Linie)
-        const e = [-d[1], d[0]];
-        const c = e[0] * a.punkt[0] + e[1] * a.punkt[1];
-        const da = gesammelt.find((l) => l.richtung[0] === d[0] && l.richtung[1] === d[1]
-          && nahe(e[0] * l.punkt[0] + e[1] * l.punkt[1], c));
-        if (da) {
-          if (istSpiegel) da.spiegel = true; else da.gleitet = gleit;
-        } else {
-          gesammelt.push({ punkt: a.punkt, richtung: d, normale: a.normale, strecke,
-            spiegel: istSpiegel, gleitet: istSpiegel ? null : gleit });
-        }
-      }
-    }
+  const { drehpunkte, geraden } = kernElemente(g.daten.symbol);
+  /** @type {Linie[]} */
+  const linien = [];
+  for (const l of geraden) {
+    const strecke = clipLinie(l.punkt, l.richtung);
+    if (!strecke || (nahe(strecke[0][0], strecke[1][0]) && nahe(strecke[0][1], strecke[1][1]))) continue;
+    linien.push({
+      punkt: [(strecke[0][0] + strecke[1][0]) / 2, (strecke[0][1] + strecke[1][1]) / 2],
+      richtung: [l.richtung[0], l.richtung[1]], normale: [l.normale[0], l.normale[1]], strecke, art: l.art, gleit: [l.gleit[0], l.gleit[1]],
+    });
   }
-  // Art der Linie: Spiegellinie hat Vorrang (eine Gleitung auf derselben Linie folgt dann aus
-  // einer Gittertranslation und wird nicht eigens gezeichnet)
-  // Bezugspunkt: Mitte des Abschnitts in der Zelle
-  const linien = gesammelt.map(({ richtung, normale, strecke, spiegel, gleitet }) => /** @type {Linie} */ ({
-    punkt: [(strecke[0][0] + strecke[1][0]) / 2, (strecke[0][1] + strecke[1][1]) / 2],
-    richtung, normale, strecke,
-    art: spiegel ? 'spiegel' : 'gleit',
-    gleit: spiegel ? [0, 0] : /** @type {Vec2} */ (gleitet), // ohne Spiegel ist die Linie durch eine Gleitung entstanden
-  }));
-  return { drehpunkte, linien };
+  // Feste Reihenfolge, weil „Herkunft der Elemente“ die Elemente auflistet und je Klasse gleichwertiger das erste nennt:
+  // parallele Linien beieinander (Richtungen wie bei symcrys), darin die ursprungsnächste zuerst
+  const richtungen = [...new Set(linien.map((l) => String(l.richtung)))];
+  /** @param {Linie} l Abstand vom Ursprung, in Einheiten der Koordinaten */
+  const abstand = (l) => Math.abs(l.richtung[0] * l.punkt[1] - l.richtung[1] * l.punkt[0]);
+  linien.sort((a, b) => richtungen.indexOf(String(a.richtung)) - richtungen.indexOf(String(b.richtung)) || abstand(a) - abstand(b));
+  return {
+    drehpunkte: drehpunkte.map((d) => ({ punkt: /** @type {Vec2} */ ([d.punkt[0], d.punkt[1]]), n: d.n }))
+      .sort((a, b) => a.punkt[0] - b.punkt[0] || a.punkt[1] - b.punkt[1]),
+    linien,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -477,57 +417,11 @@ export function bahn(g, p, tol = TOL_EXAKT) {
   return kernBahn(g.daten.symbol, p, tol).map((q) => /** @type {Vec2} */ ([mod1(q[0]), mod1(q[1])]));
 }
 
-/** Ausdruck einer Wyckoff-Koordinate („x,1/2“, „-x+1/2,x“) als { M (2×2), c }. @param {string} text */
-function liesKoord(text) {
-  const op = liesOp(text);
-  return { M: op.R, c: op.t };
-}
-
-/**
- * Nächster Punkt der Menge { M·q + c } modulo Gitter zu p (p in [0, 1)²), wenn er näher als tol
- * liegt; sonst null. Ergebnis: der eingerastete Punkt in [0, 1)².
- * @param {Mat2} M
- * @param {Vec2} c
- * @param {Vec2} p
- * @param {number} tol
- * @returns {Vec2 | null}
- */
-function einrasten(M, c, p, tol) {
-  const spalten = [0, 1].filter((k) => !nahe(M[0][k], 0) || !nahe(M[1][k], 0));
-  // c liegt in ITA in [0, 1), p in [0, 1): Gitterverschiebungen −2 … 2 decken alle Fälle ab
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
-    /** @type {Vec2} */
-    const v = [p[0] - c[0] - i, p[1] - c[1] - j];
-    /** @type {Vec2} */
-    let q = [0, 0];
-    if (spalten.length === 1) {
-      const k = spalten[0]; const m = [M[0][k], M[1][k]];
-      q[k] = (m[0] * v[0] + m[1] * v[1]) / (m[0] * m[0] + m[1] * m[1]);
-    } else if (spalten.length === 2) {
-      const d = det(M);
-      if (nahe(d, 0)) continue;
-      q = [(M[1][1] * v[0] - M[0][1] * v[1]) / d, (-M[1][0] * v[0] + M[0][0] * v[1]) / d];
-    }
-    const r = matVec(M, q);
-    if (Math.abs(r[0] - v[0]) < tol && Math.abs(r[1] - v[1]) < tol) {
-      return [mod1(r[0] + c[0]), mod1(r[1] + c[1])];
-    }
-  }
-  return null;
-}
-
-/** Zahl der freien Parameter eines Koordinatenausdrucks. @param {string} text */
-const freiheitsgrade = (text) => {
-  const { M } = liesKoord(text);
-  const r = [0, 1].filter((k) => !nahe(M[0][k], 0) || !nahe(M[1][k], 0)).length;
-  return r === 2 && nahe(det(M), 0) ? 1 : r;
-};
-
 /**
  * Lage des Punktes p. Der Punkt wird modulo Gitter reduziert und auf die speziellste
- * Wyckoff-Lage eingerastet, die näher als tol liegt (Punkte vor Linien vor der allgemeinen
- * Lage). Stabilisator, Lagesymmetrie und Zähligkeit gelten für den eingerasteten Punkt; damit
- * passen sie immer zur gefundenen Wyckoff-Lage.
+ * Wyckoff-Lage gesetzt, die näher als tol liegt (je Koordinate): die mit der kleinsten Zähligkeit, unter gleichen
+ * die nächste, von zwei Linien gleicher Zähligkeit also die nähere. Das Einrasten rechnet symcrys (js/kern.js). Stabilisator, Lagesymmetrie und Zähligkeit gelten für den gesetzten Punkt;
+ * damit passen sie immer zur gefundenen Wyckoff-Lage. tol muss unter ½ bleiben (grössere Werte gelten als 0,49).
  * Ergebnis: { punkt (eingerastet, in [0, 1)²), wyckoff, buchstabe, zaehligkeit, symbol,
  *             freiheitsgrade, allgemein }
  * @param {Gruppe} g
@@ -535,23 +429,13 @@ const freiheitsgrade = (text) => {
  * @returns {Lage}
  */
 export function lage(g, p, tol = TOL_LAGE) {
-  const p0 = /** @type {Vec2} */ (p.map(mod1));
-  const kandidaten = [...g.daten.wyckoff].sort((u, v) => freiheitsgrade(u.koord[0]) - freiheitsgrade(v.koord[0]));
-  for (const w of kandidaten) {
-    for (const z of g.zentr) for (const k of w.koord) {
-      const { M, c } = liesKoord(k);
-      const punkt = einrasten(M, [c[0] + z[0], c[1] + z[1]], p0, tol);
-      if (!punkt) continue;
-      // Zähligkeit, Buchstabe und Symbol des eingerasteten Punktes aus symcrys (wie die ITA sie druckt)
-      const kern = kernWyckoff(g.daten.symbol, punkt, TOL_EXAKT);
-      if (kern.buchstabe !== w.b) throw new Error(`Lage ${w.b} in ${g.daten.symbol}: symcrys nennt ${kern.buchstabe}`);
-      return {
-        punkt, wyckoff: w, buchstabe: w.b, zaehligkeit: kern.zaehligkeit, symbol: kern.symbol,
-        freiheitsgrade: freiheitsgrade(w.koord[0]), allgemein: kern.zaehligkeit === g.ordnung,
-      };
-    }
-  }
-  throw new Error(`keine Wyckoff-Lage für (${p}) in ${g.daten.symbol}`);
+  const l = kernLage(g.daten.symbol, /** @type {Vec2} */ (p.map(mod1)), tol);
+  const wyckoff = g.wyckoff.find((w) => w.b === l.buchstabe);
+  if (!wyckoff) throw new Error(`keine Wyckoff-Lage ${l.buchstabe} in ${g.daten.symbol}`);
+  return {
+    punkt: /** @type {Vec2} */ (l.punkt.map(mod1)), wyckoff, buchstabe: l.buchstabe, zaehligkeit: l.zaehligkeit,
+    symbol: l.symbol, freiheitsgrade: l.freiheitsgrade, allgemein: l.zaehligkeit === g.ordnung,
+  };
 }
 
 /**
@@ -564,7 +448,7 @@ export function lage(g, p, tol = TOL_LAGE) {
  * @returns {Vec2}
  */
 export function punktAufLage(g, b, p) {
-  const w = g.daten.wyckoff.find((x) => x.b === b);
+  const w = g.wyckoff.find((x) => x.b === b);
   if (!w) throw new Error(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`);
   const o = liesOp(w.koord[0]);
   /** @type {Vec2[]} */

@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
+import { gruppe } from '../js/symmetrie.js';
 import { SCHOENFLIES, CONWAY } from '../js/symbole.js';
 
 /** Signatur in Bestandteile zerlegt: wonders, gyrations (vor dem ersten *), Kaleidoskope mit Ecken, miracles. @param {string} sig */
@@ -43,7 +44,7 @@ test('jede Ebenengruppe hat eine Signatur mit Preis 2 (Magic Theorem)', () => {
 test('Signatur passt zu den Wyckoff-Lagen', () => {
   for (const g of EBENENGRUPPEN) {
     const z = zerlege(CONWAY[g.symbol]);
-    const lagen = g.wyckoff.slice(1).map((w) => w.sym.replace(/\./g, ''));
+    const lagen = gruppe(g.symbol).wyckoff.slice(1).map((w) => w.sym.replace(/\./g, ''));
     // Drehpunkte ohne Spiegellinie: Lagesymmetrie n (n ≥ 2) → je eine Ziffer vor dem *
     const gyr = lagen.filter((s) => /^[2346]$/.test(s)).map(Number);
     assert.deepEqual(sortiert(z.gyrations), sortiert(gyr), `${g.symbol}: Drehpunkte`);

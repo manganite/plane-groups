@@ -53,7 +53,7 @@ test('spezielle Lagen bleiben beim Neuladen speziell (Brüche exakt in der Adres
   const { gruppe, lage, punktAufLage } = await import('../js/symmetrie.js');
   for (const d of EBENENGRUPPEN) {
     const g = gruppe(d.symbol);
-    for (const w of d.wyckoff) {
+    for (const w of g.wyckoff) {
       const z = { ...startzustand(), gruppe: d.symbol, punkt: punktAufLage(g, w.b, [0.3, 0.2]) };
       const z2 = startzustand();
       hashAnwenden(z2, hashVon(z));

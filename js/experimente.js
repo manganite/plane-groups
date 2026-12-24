@@ -117,7 +117,7 @@ export function punktImInnern(id, b) {
   const da = PUNKTE.get(key);
   if (da !== undefined) return da;
   const g = gruppe(id);
-  const w = /** @type {{ b: string, koord: string[] }} */ (g.daten.wyckoff.find((x) => x.b === b));
+  const w = /** @type {{ b: string, koord: string[] }} */ (g.wyckoff.find((x) => x.b === b));
   const o = liesOp(w.koord[0]);
   /** @type {{ p: Vec2, wert: number } | null} */
   let best = null;
@@ -164,7 +164,7 @@ const frage = (id, symbol) => `In ${symbolHTML(id)} liegt das Objekt ${ortText(s
  */
 export const ZAEHLIGKEIT_PARAMS = einmal(/** @returns {string[]} */ () => {
   const gesehen = new Set();
-  return EBENENGRUPPEN.filter((e) => e.symbol !== 'p1').flatMap((e) => e.wyckoff.filter(imInnernMoeglich)
+  return EBENENGRUPPEN.filter((e) => e.symbol !== 'p1').flatMap((e) => gruppe(e.symbol).wyckoff.filter(imInnernMoeglich)
     .filter((w) => { const f = frage(e.symbol, w.sym); if (gesehen.has(f)) return false; gesehen.add(f); return true; })
     .map((w) => `${e.symbol}:${w.b}`));
 });

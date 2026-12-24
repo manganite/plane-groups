@@ -1,14 +1,15 @@
 // Ebenengruppen aus dem Rechenkern symcrys (lib/kern/, Rust mit WebAssembly, crystallography-common#99 und #171).
-// Hier steht nur, was die App daraus macht: die Operationen in ihrer Form { R, t } und die Zentrierung mit [0, 0]
-// vorne. Die Daten der ITA (6. Aufl., 2016, Kap. 2.2) liegen in symcrys und werden dort gegen den Druck geprüft; die
-// bisherige Rechnung der App aus js/ebenengruppen.js bleibt in tests/bisher.mjs und tests/kern.test.mjs als
-// unabhängige Gegenprobe.
+// Hier steht nur, was die App daraus macht: die Formen, mit denen sie rechnet ({ R, t }, Punkte als Zahlenpaare), und
+// die deutschen Namen. Die Daten der ITA (6. Aufl., 2016, Kap. 2.2) liegen in symcrys und werden dort gegen den Druck
+// geprüft; die Abschrift der App (ITA 2006, tests/ita2006.mjs) und ihre frühere Rechnung (tests/bisher.mjs) bleiben in
+// den Tests als unabhängige Gegenprobe.
 
-import { PlaneGroup } from '../lib/kern/index.js';
+import { PlaneGroup, Rational, SymOp } from '../lib/kern/index.js';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
-/** @import { AffineOp, Rational, Setting } from '../lib/kern/index.js' */
-/** @import { Op } from './symmetrie.js' */
+/** @import { AffineOp, AffineOperationDescription, Setting } from '../lib/kern/index.js' */
+/** @import { Op, Art } from './symmetrie.js' */
+/** @import { Wyckoff } from './ebenengruppen.js' */
 
 /** @type {Map<string, { gruppe: PlaneGroup, aufstellung: Setting<PlaneGroup> }>} */
 const gruppen = new Map();
@@ -25,7 +26,7 @@ function von(symbol) {
 }
 
 /** @param {readonly Rational[]} v @returns {Vec2} */
-const alsVektor = (v) => [v[0].toNumber(), v[1].toNumber()];
+const alsVektor = (v) => [v[0].toNumber() + 0, v[1].toNumber() + 0]; // −0 vermeiden
 
 /** @param {AffineOp} op @returns {Op} */
 const alsOp = (op) => {
@@ -82,13 +83,103 @@ export function kernLagesymmetrie(symbol, p, tol) {
 }
 
 /**
- * Wyckoff-Lage eines Punktes, wie die ITA sie druckt: Buchstabe, Zähligkeit und orientiertes Symbol.
+ * Lage eines Punktes: die Wyckoff-Lage, auf die symcrys ihn innerhalb der Toleranz tol setzt (die mit der kleinsten
+ * Zähligkeit, unter gleichen die nächste), Buchstabe, Zähligkeit, orientiertes Symbol und Zahl der freien Parameter,
+ * dazu der gesetzte Punkt in [0, 1)². symcrys verlangt 0 < tol < ½.
  * @param {string} symbol @param {Vec2} p @param {number} tol
- * @returns {{ buchstabe: string, zaehligkeit: number, symbol: string }}
+ * @returns {{ buchstabe: string, zaehligkeit: number, symbol: string, freiheitsgrade: number, punkt: Vec2 }}
  */
-export function kernWyckoff(symbol, p, tol) {
-  const w = von(symbol).aufstellung.wyckoffPosition(p, { tolerance: tol });
-  return { buchstabe: w.letter(), zaehligkeit: w.multiplicity(), symbol: w.siteSymmetrySymbol() };
+export function kernLage(symbol, p, tol) {
+  const { aufstellung } = von(symbol);
+  const optionen = { tolerance: Math.min(tol, 0.49) };
+  const w = aufstellung.wyckoffPosition(p, optionen);
+  // Das erste Bild der Bahn ist das der Identität, also der gesetzte Punkt
+  const [erstes] = aufstellung.orbit(p, optionen);
+  const L = w.coordinates()[0].linear;
+  const rang = L[0][0] * L[1][1] - L[0][1] * L[1][0] !== 0 ? 2 : (L.some((z) => z.some((v) => v !== 0)) ? 1 : 0);
+  return {
+    buchstabe: w.letter(), zaehligkeit: w.multiplicity(), symbol: w.siteSymmetrySymbol(), freiheitsgrade: rang,
+    punkt: [erstes.image[0], erstes.image[1]],
+  };
+}
+
+/**
+ * Wyckoff-Lagen einer Ebenengruppe in der Reihenfolge der ITA (allgemeine zuerst), mit den Koordinaten in ihrer
+ * Schreibweise („-x+1/2,x“; bei c-Gruppen nur der (0,0)+ Satz).
+ * @param {string} symbol
+ * @returns {Wyckoff[]}
+ */
+export function kernWyckoffLagen(symbol) {
+  return von(symbol).aufstellung.wyckoffPositions().map((w) => ({
+    b: w.letter(), n: w.multiplicity(), sym: w.siteSymmetrySymbol(), koord: w.coordinates().map(String),
+  }));
+}
+
+/**
+ * Translation als Bruch: Die Operationen der Ebenengruppen, ihre Verknüpfungen und ihre Kopien im Gitter haben
+ * Vielfache von 1/12. @param {number} v
+ */
+function alsBruch(v) {
+  const z = Math.round(v * 12);
+  if (Math.abs(v * 12 - z) > 1e-6) throw new Error(`Translation ${v} ist kein Vielfaches von 1/12`);
+  return new Rational(z, 12);
+}
+
+/**
+ * Art einer beliebigen Operation der Ebene aus ihrer Beschreibung in symcrys (ITA Abschn. 11.1.2).
+ * @param {Op} op
+ * @returns {Art}
+ */
+export function kernArt(op) {
+  const d = /** @type {AffineOperationDescription} */ (new SymOp(op.R, [alsBruch(op.t[0]), alsBruch(op.t[1])]).describe());
+  const punkt = () => alsVektor(/** @type {NonNullable<typeof d.location>} */ (d.location).constant);
+  switch (d.kind) {
+    case 'Identity': return { art: '1' };
+    case 'Translation': return { art: 't', t: alsVektor(/** @type {readonly Rational[]} */ (d.translation)) };
+    case 'Rotation': {
+      const sinn = d.linear.sense === 'Plus' ? '+' : (d.linear.sense === 'Minus' ? '-' : '');
+      return { art: 'dreh', n: d.linear.n, sinn, punkt: punkt() };
+    }
+    case 'Reflection': case 'GlideReflection': {
+      const richtung = /** @type {NonNullable<ReturnType<typeof d.lineDirection>>} */ (d.lineDirection()).indices;
+      const normale = /** @type {NonNullable<typeof d.linear.axis>} */ (d.linear.axis).indices;
+      return {
+        art: d.kind === 'Reflection' ? 'spiegel' : 'gleit', richtung: [richtung[0], richtung[1]], normale: [normale[0], normale[1]],
+        punkt: punkt(), gleit: d.intrinsicTranslation ? alsVektor(d.intrinsicTranslation) : [0, 0],
+      };
+    }
+    default: throw new Error(`keine Operation der Ebene: ${d.kind}`);
+  }
+}
+
+/** Gerade eines Spiegel- oder Gleitspiegelelements. @typedef {{ art: 'spiegel' | 'gleit', punkt: Vec2, richtung: Vec2, normale: Vec2, gleit: Vec2 }} Gerade */
+/** @type {Map<string, { drehpunkte: { punkt: Vec2, n: number }[], geraden: Gerade[] }>} */
+const elemente = new Map();
+
+/**
+ * Symmetrieelemente, die die Elementarzelle [0, 1]² treffen (Rand eingeschlossen), aus symcrys, je Symbol einmal:
+ * jeder Drehpunkt mit seiner höchsten Zähligkeit, jede Linie als Spiegel- oder Gleitspiegelgerade (nicht auf die
+ * Zelle beschnitten) mit ganzzahliger Richtung und Normale. Das Ergebnis nicht verändern.
+ * @param {string} symbol
+ */
+export function kernElemente(symbol) {
+  let e = elemente.get(symbol);
+  if (e) return e;
+  e = { drehpunkte: [], geraden: [] };
+  for (const x of von(symbol).aufstellung.symmetryElementsIn([Rational.ZERO, Rational.ZERO], [Rational.ONE, Rational.ONE])) {
+    const punkt = alsVektor(x.location.constant);
+    if (x.kind === 'Rotation') { e.drehpunkte.push({ punkt, n: x.n }); continue; }
+    if (x.kind !== 'Mirror' && x.kind !== 'Glide') throw new Error(`kein Element der Ebene: ${x.kind}`);
+    const L = x.location.linear;
+    const k = L[0][0] !== 0 || L[1][0] !== 0 ? 0 : 1; // die Spalte des freien Parameters
+    const normale = /** @type {NonNullable<typeof x.axis>} */ (x.axis).indices;
+    e.geraden.push({
+      art: x.kind === 'Mirror' ? 'spiegel' : 'gleit', punkt, richtung: [L[0][k], L[1][k]], normale: [normale[0], normale[1]],
+      gleit: x.intrinsicTranslation ? alsVektor(x.intrinsicTranslation) : [0, 0],
+    });
+  }
+  elemente.set(symbol, e);
+  return e;
 }
 
 /**

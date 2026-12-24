@@ -217,7 +217,7 @@ export const LAGE = {
     .flatMap((d) => {
       // je Gruppe nur eine Lage je Paar aus Zähligkeit und Lagesymmetrie (sonst gleiche Fragen)
       const gesehen = new Set();
-      return d.wyckoff.filter((w) => {
+      return gruppe(d.symbol).wyckoff.filter((w) => {
         const k = `${w.n}|${w.sym.replace(/\./g, '')}`;
         if (w.sym === '1' || gesehen.has(k)) return false;
         gesehen.add(k);
@@ -226,7 +226,7 @@ export const LAGE = {
     }),
   make(param) {
     const [symbol, b] = param.split(':');
-    const d = ebenengruppe(symbol);
+    const d = gruppe(symbol);
     const { p, l } = lagePunkt(symbol, b);
     const w = /** @type {Wyckoff} */ (d.wyckoff.find((x) => x.b === b)); // b stammt aus params()
     const N = d.wyckoff[0].n;

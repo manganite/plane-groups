@@ -293,33 +293,31 @@ für diese App gilt.
   steht in #108 als Grundstock für das anteilige Zählen.
 - **symcrys in Rust** (Thomas, 24.12.2026, crystallography-common#171): `lib/kern/` ist seit v0.18.1 das Paket von
   manganite/symcrys (Rust mit WebAssembly), ohne Build-Schritt kopiert; Vite später (crystallography-common#174).
-  Versionsangaben und Verweise auf symcrys-ts im folgenden Punkt stammen von der früheren TypeScript-Bibliothek. Probleme
-  und Ideen zu symcrys werden als Issue in manganite/symcrys erfasst.
-- **Rechenkern symcrys** (Thomas, 22.11.2026, symcrys-ts#31, crystallography-common#99): Die Berechnungen der
-  Ebenengruppen wandern Rechnung für Rechnung nach symcrys (Kopie in `lib/kern/`, Anbindung in
-  `js/kern.js`), wie bei stereography die Punktgruppen. Die bisherige Rechnung der App bleibt jeweils in
-  `tests/kern.test.mjs` als unabhängige Gegenprobe (symcrys prüft gegen die ITA 2016, Kap. 2.2, die App gegen ihre
-  Abschrift der ITA 2006, Part 6). Was der App in symcrys fehlt, wird ein Issue in symcrys, keine Rechnung in der App.
-  In der App bleiben Darstellung und deutsche Texte, die Form `{ R, t }` der Operationen und die Bestimmung der Gruppe
-  eines Musters (`js/bestimmung.js`), bis symcrys sie in einer zweiten MINOR hat (symcrys-ts#31). Erster Schritt: die
-  Operationen, die Zentrierung und die Erzeugenden (`gruppe`, `erzeugende` in `js/symmetrie.js`); die Erzeugenden in
-  der Reihenfolge der App (Zentrierung zuletzt; symcrys nennt sie wie die ITA zuerst), damit `erzeugende()` gleich
-  bleibt wie bisher. Zweiter Schritt: Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol eines Punktes
-  (`bahn`, `stabilisator`, `lage`); die frühere Rechnung steht in `tests/bisher.mjs`. **Einrasten bleibt vorerst in
-  der App** (Thomas, 22.11.2026, symcrys-ts#85): Die App rastet auf die speziellste Lage nach dem Abstand des Punktes zur
-  Lage, die damalige Bibliothek den Abstand der Bilder; sie sollte eine Funktion mit dem Kriterium der App bekommen.
-  symcrys 0.18.1 misst den Abstand zur Lage (je Koordinate); die Umstellung des Einrastens folgt mit plane-groups#187.
-  Ebenso bleibt `art()` (Beschreibung beliebiger Operationen, Normale der Linien) bis symcrys-ts#84. Dritter Schritt:
-  die Ecken der asymmetrischen Einheit (`gruppe().ae`). Die Bedingungen der ITA einzeln (Erklärung der gedruckten
-  Ungleichungen, `js/asymmetrie.js`, Link `aet`) bleiben in der App: Sie zeigen den gedruckten Text Teil für Teil,
-  symcrys gibt nur das Vieleck mit einer Ungleichung je Kante. **Abschrift der ITA in `js/ebenengruppen.js`**
-  (Thomas, 22.11.2026): `ops`, `opsText`, `zentrText`, `erzeugende` und die Koordinaten der Wyckoff-Lagen zeigt die App
-  heute an (Tabellen der Kenndaten, „Schritt für Schritt“, Experimente); dazu sind sie mit `zentrierung` und `ae.ecken`
-  die Gegenprobe in `tests/kern.test.mjs`. Sie ziehen in einem Schritt um, statt in dreien, wenn symcrys-ts#84 (Beschreibung
-  beliebiger Operationen), #85 (Einrasten) und #86 (Tempo) umgesetzt sind: dann kommen die Koordinaten der allgemeinen
-  und der speziellen Lagen aus `wyckoffPositions`, die Texte der Operationen werden aus `describeOperations` geschrieben,
-  und was nur noch die Tests brauchen (schon heute `ae.ecken`), wandert nach `tests/`. Was symcrys nicht hat (Nummer,
-  Namen, Kristallsystem, Seite, Ursprung, `ae.text` u. a.), bleibt in der Datei.
+  Probleme und Ideen zu symcrys werden als Issue in manganite/symcrys erfasst.
+- **Rechenkern symcrys** (Thomas, 22.11.2026, crystallography-common#99; abgeschlossen mit #187, Thomas, 24.12.2026):
+  Die Kristallographie der Ebenengruppen (Operationen, Zentrierung, Erzeugende, Art beliebiger Operationen,
+  Symmetrieelemente, Bahnen, Lagesymmetrie, Wyckoff-Lagen, Einrasten, Ecken der asymmetrischen Einheit) kommt aus
+  symcrys (Kopie in `lib/kern/`, Anbindung in `js/kern.js`). Was der App in symcrys fehlt, wird ein Issue in symcrys,
+  keine Rechnung in der App. In der App bleiben die Darstellung und die deutschen Texte, die Form `{ R, t }` der
+  Operationen, die Schreibweise „Symmetry operations“ der ITA (`beschreibe`, aus der Art der Operation), die
+  Erzeugenden in der Reihenfolge der App (Zentrierung zuletzt), die Erklärung der Bedingungen der asymmetrischen
+  Einheit Teil für Teil (`js/asymmetrie.js`, Link `aet`; symcrys gibt nur das Vieleck mit einer Ungleichung je Kante)
+  und die Bestimmung der Gruppe eines Musters (`js/bestimmung.js`, symcrys#376). Ebenso rechnet noch die App für
+  „Herkunft der Elemente“, ob eine Operation modulo Gitterperiode eine Spiegel- oder Gleitspiegellinie ist
+  (`elementVonOp` in `js/herkunft.js`), und die Punktgruppe aus den Matrizen (`punktgruppe` in `js/symmetrie.js`).
+  - **Einrasten** (Thomas, 24.12.2026): nach der Regel von symcrys. Unter den Lagen innerhalb der Toleranz gilt die mit
+    der kleinsten Zähligkeit, unter gleichen die nächste (Abstand je Koordinate); von zwei Linien gleicher Zähligkeit
+    gewinnt also die nähere. Bis
+    dahin rastete die App selbst ein, bei gleich vielen freien Parametern auf die zuerst gelistete Lage.
+  - **Gegenprobe:** die Abschrift der ITA 2006, Part 6 (`tests/ita2006.mjs`), und die frühere Rechnung der App
+    (`tests/bisher.mjs`), unabhängig von symcrys (dort ITA 2016, Kap. 2.2); Vergleich in `tests/kern.test.mjs`. In
+    `js/ebenengruppen.js` steht nur noch, was symcrys nicht hat.
+  - **Reihenfolge der Elemente** (Wahl beim Umsetzen): Drehpunkte nach Koordinaten, Linien nach Richtung (wie
+    symcrys), darin die ursprungsnächste zuerst, weil „Herkunft der Elemente“ die Elemente auflistet und je Klasse
+    gleichwertiger das erste nennt.
+  - **Sichtbare Änderungen angenommen** (Thomas, 24.12.2026, PR #191): Beim Einrasten gewinnt nahe einer Kreuzung
+    meist die nähere Linie; in „Herkunft der Elemente“ ist die Liste teils anders geordnet, in *p*3*m*1 und *p*6*mm*
+    mit einer anderen gleichwertigen Gleitspiegellinie.
 - **Daten getrennt vom Code** (6.11.2026, #55, Leitfaden Abschn. 9): Datendateien sind `ebenengruppen.js`,
   `symbole.js`, `bestimmen.js`, `quiz-bank.js`, `hilfetexte.js`, `hilfe-anleitung.js` (Texte der Hilfeseite,
   crystallography-common#114), `vorgaben.js`. Je Fall entschieden:

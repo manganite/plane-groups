@@ -9,6 +9,7 @@ import {
 } from '../js/zeichnung.js';
 import { startzustand, GITTER_START } from '../js/zustand.js';
 import { da } from './hilfen.mjs';
+import { ita2006 } from './ita2006.mjs';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Farben } from '../js/zeichnung.js' */
@@ -99,7 +100,7 @@ test('Bilder: in der Zelle so viele wie die Zähligkeit der allgemeinen Lage', (
   for (const d of EBENENGRUPPEN) {
     const g = gruppe(d.symbol);
     const innen = bilder(g, [0.123, 0.317], 0, 1, 0).filter((b) => b.punkt.every((v) => v >= 0 && v < 1));
-    assert.equal(innen.length, d.wyckoff[0].n, d.symbol);
+    assert.equal(innen.length, g.wyckoff[0].n, d.symbol);
   }
 });
 
@@ -126,9 +127,9 @@ test('Asymmetrische Einheit: alle Bedingungen zusammen ergeben genau die Fläche
     const poly = bereich(b.flatMap((x) => x.halbebenen));
     // Fläche = Zellfläche / Zahl der Operationen je Zelle, und gleich der Fläche der Ecken
     assert.ok(Math.abs(flaeche(poly) - 1 / gruppe(d.symbol).ordnung) < 1e-9, `${d.symbol}: ${flaeche(poly)}`);
-    assert.ok(Math.abs(flaeche(poly) - flaeche(d.ae.ecken)) < 1e-9, d.symbol);
+    assert.ok(Math.abs(flaeche(poly) - flaeche(ita2006(d.symbol).ecken)) < 1e-9, d.symbol);
     // jede Ecke der ITA liegt auf dem berechneten Bereich und umgekehrt
-    for (const e of d.ae.ecken) assert.ok(b.every((x) => x.halbebenen.every(([cx, cy, c0]) => cx * e[0] + cy * e[1] + c0 > -1e-9)), `${d.symbol}: Ecke ${e}`);
+    for (const e of ita2006(d.symbol).ecken) assert.ok(b.every((x) => x.halbebenen.every(([cx, cy, c0]) => cx * e[0] + cy * e[1] + c0 > -1e-9)), `${d.symbol}: Ecke ${e}`);
     // jede einzelne Bedingung lässt mehr zu als alle zusammen (sonst wäre sie allein schon die Einheit)
     if (b.length > 1) for (const x of b) assert.ok(flaeche(bereich(x.halbebenen, [-1, -1, 2, 2])) > flaeche(poly) + 1e-9, `${d.symbol}: ${x.text}`);
   }
