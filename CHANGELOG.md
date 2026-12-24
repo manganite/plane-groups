@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-24
+
 ### Geändert
 
 - **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Durch den Austausch bleiben Bedienung, Bilder, Link-Adressen und Speicher gleich (zum Einrasten siehe unten). Braucht Safari bzw. iPadOS 16.4 oder neuer. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 65 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
@@ -273,7 +275,8 @@ Erstes Release: App mit den Modi „Ebenengruppen“ und „Gitter und Basis“,
 
 - Gerüst aus der Vorlage von crystallography-common.
 
-[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/manganite/plane-groups/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/manganite/plane-groups/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/manganite/plane-groups/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/manganite/plane-groups/compare/v1.6.0...v1.7.0
