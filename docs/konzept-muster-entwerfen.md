@@ -4,9 +4,9 @@
 > den Schritten von Abschn. 5 (PRs #138 bis #151, dazu Wünsche von Thomas, Release 1.3.0) und im Abschluss von #136.
 > Verweise im Text auf Stellen in `CLAUDE.md` gelten dem damaligen Stand.
 >
-> **Wo es jetzt steht:** Entscheidungen mit Gründen in `CLAUDE.md`, Abschnitt „Entscheidungen“, Punkte „Modi und Umfang“,
-> „Motive“ und „Modus „Muster entwerfen““; Link-Adresse und Speicher im `README.md`; Änderungen je Version im
-> `CHANGELOG.md` (1.3.0). Bei Widerspruch gelten `CLAUDE.md` und der `LEITFADEN.md` von crystallography-common.
+> **Wo es jetzt steht:** Regeln in `GUIDE.md`, Abschnitte „Inhalt“, „Motive“ und „Modus „Muster entwerfen““, Gründe in
+> `docs/entscheidungen-bis-2026-12.md`; Link-Adresse und Speicher im `README.md`; Änderungen je Version im
+> `CHANGELOG.md` (1.3.0). Bei Widerspruch gelten `GUIDE.md` und der `LEITFADEN.md` von crystallography-common.
 >
 > **Umgesetzt** wie beschrieben (Abschn. 2 bis 4), bis auf diese Abweichungen:
 > - Striche stehen nur im Browserspeicher, nicht in der Link-Adresse (Abschn. 3.3; Thomas bestätigt, 12.11.2026).

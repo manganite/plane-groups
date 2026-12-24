@@ -1,6 +1,6 @@
 // Modus „Muster entwerfen“ (#136; vorher „Symmetrie festhalten“ in „Gitter und Basis“, #121): Bahnen von Motiven unter
 // einer Ebenengruppe, Vertreter je Bahn und Umrechnung auf die konventionelle Zelle einer bestimmten Gruppe (Übergang
-// aus „Gitter und Basis“). Entscheidungen in CLAUDE.md („Muster entwerfen“) und im Konzept.
+// aus „Gitter und Basis“). Entscheidungen in GUIDE.md („Muster entwerfen“) und im Konzept.
 //
 // Die Gruppe steht in der gegebenen Zelle in der Aufstellung nach ITA. Orientierung eines Motivs:
 // O = D(winkel) · S^spiegel mit der Drehung D (im Uhrzeigersinn, y nach unten, wie motivKart) und der
@@ -96,7 +96,7 @@ export function bilderMitOperation(g, M, e) {
 
 /**
  * Vertreter, dessen Bild unter der Operation op das Motiv b ist (Umkehrung von bildUnter(); Lage in [0, 1)²).
- * Damit gehen Ziehen und Bearbeiten eines Bildes an den Vertreter (CLAUDE.md, „Muster entwerfen“).
+ * Damit gehen Ziehen und Bearbeiten eines Bildes an den Vertreter (GUIDE.md, „Muster entwerfen“).
  * @param {Op} op @param {Metrik} M @param {Basiseintrag} b @returns {Basiseintrag}
  */
 export function vertreterVon(op, M, b) {
@@ -110,7 +110,7 @@ export function vertreterVon(op, M, b) {
 
 /**
  * Passt das Motiv eines Vertreters nicht zur Lagesymmetrie? Dann bildet eine Operation seine Lage auf sich ab,
- * aber das Motiv auf ein anderes; seine Bilder überlagern sich (CLAUDE.md, „Muster entwerfen“, Zusammenfallende Bilder).
+ * aber das Motiv auf ein anderes; seine Bilder überlagern sich (GUIDE.md, „Muster entwerfen“, Zusammenfallende Bilder).
  * @param {Gruppe} g @param {Metrik} M @param {Basiseintrag} e
  */
 export function passtNichtZurLage(g, M, e) {
@@ -241,7 +241,7 @@ export function umrechnen(st, r) {
 
 /**
  * Lässt sich eine umgerechnete Struktur mit den Reglern von „Gitter und Basis“ darstellen? Sonst ist die
- * Übernahme gesperrt (CLAUDE.md, „Muster entwerfen“): Metrik und Grösse jedes Motivs im Bereich.
+ * Übernahme gesperrt (GUIDE.md, „Muster entwerfen“): Metrik und Grösse jedes Motivs im Bereich.
  * @param {{ ba: number, gamma: number, basis: Basiseintrag[] }} u
  * @param {{ ba: [number, number], gamma: [number, number], groesse: [number, number] }} bereich (STRUKTUR_BEREICH)
  */

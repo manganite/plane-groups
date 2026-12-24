@@ -5,7 +5,7 @@
 //
 // Im Entwurf ist z.entwurf.basis je Bahn ein Vertreter (bahnen.js). Gewählt ist dann ein Bild: Vertreter k und
 // Operation op (Nummer in g.alle); Regler zeigen das Bild, Änderungen und Ziehen gehen über die Umkehroperation an den
-// Vertreter (CLAUDE.md, „Muster entwerfen“).
+// Vertreter (GUIDE.md, „Muster entwerfen“).
 
 import { VORGABEN } from './vorgaben.js';
 import { MOTIVE, MOTIVZEILEN, chiral, hatFuge } from './motive.js';
@@ -635,7 +635,7 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse }) {
       handlung(() => aendern((e) => {
         e.motiv = /** @type {string} */ (b.dataset.motiv);
         if (e === neu) neu.groesse = null; else delete /** @type {Basiseintrag} */ (e).groesse;
-        // ein achirales Motiv ist gespiegelt dasselbe: das Feld entfällt (CLAUDE.md, „Motive“)
+        // ein achirales Motiv ist gespiegelt dasselbe: das Feld entfällt (GUIDE.md, „Motive“)
         if (!chiral(e.motiv)) delete e.spiegel;
         if (!hatFuge(e.motiv)) delete e.fuge; // ohne Fuge-Motiv gibt es nichts, was ruhen könnte
       }));
