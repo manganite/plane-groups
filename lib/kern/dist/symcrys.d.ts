@@ -1,0 +1,40 @@
+export { AxialSystem, BodyCentredTetragonalCell, BravaisLattice, CellAngle, CellChoice, CellParameter, CentredCubicCell, CentredOrthorhombicCell, HexagonalCell, LatticeCell, LatticeSystem, MonoclinicCell, OrthorhombicSetting, PlaneBravaisLattice, PlaneLatticeSystem, PrimitiveTetragonalCell, RhombohedralCell, RhombohedralSetting, TripleHexagonalCell, UniqueAxis, } from './cells.js';
+export type { CellRestrictions } from './cells.js';
+export { CartesianGroup, CartesianIdentified, CartesianOp, OrthogonalMatrix } from './cartesian.js';
+export type { CartesianOperationDescription } from './cartesian.js';
+export { CoordinateChange } from './change.js';
+export { Coordinates } from './coordinates.js';
+export { ConventionalDefect, GroupDefect, SymcrysError, ToleranceDefect } from './errors.js';
+export type { SymcrysErrorData, SymcrysErrorKind, SymcrysErrorOf } from './errors.js';
+export { AffineOperationDescription, AffineOperationKind, DirectionElements, OperationDescription, OperationKind, Sense, SymbolPosition, } from './descriptions.js';
+export { AsymmetricUnit, SymmetryElement, SymmetryElementKind } from './elements.js';
+export type { Facet, Inequality } from './elements.js';
+export { CrystalForm } from './forms.js';
+export { AffineGroup, AffineIdentified, PointGroupMap } from './groups.js';
+export { Hkil, Hkl, SymbolicIndex, SymbolicIndices, Uvtw, Uvw } from './indices.js';
+export { BlackWhitePointGroup, CrystalClass, FriezeGroup, LineGroup, LinePointGroup, MagneticPointGroup, PlaneGroup, PlanePointGroup, } from './keys.js';
+export type { AffineGroupKey, BlackWhitePointGroupSymbol, CatalogueKey, CrystalClassSymbol, FriezeGroupSymbol, LineGroupSymbol, LinePointGroupSymbol, MagneticGroupKey, MagneticPointGroupSymbol, PlaneGroupSymbol, PlanePointGroupSymbol, PointGroupKey, } from './keys.js';
+export { CellAngles, CellParameters, LatticeBasis, PlaneCellParameters } from './lattice.js';
+export type { DirectVector, ReciprocalVector } from './lattice.js';
+export { SymOp } from './operations.js';
+export type { AffineOp, PointOp } from './operations.js';
+export { MagneticWyckoffPosition, WyckoffDistance, WyckoffPosition } from './positions.js';
+export { Rational } from './rational.js';
+export { FamilyGroupMap, Setting } from './setting.js';
+export { IntrinsicSymmetry, MagneticTensorProperty, MagneticTensorSpec, Tensor, TensorForm, TensorKind, TensorRank, TensorSpec, TimeParity, VoigtFactor, } from './tensors.js';
+export { Identified, OrbitEntry, SiteSymmetry } from './sites.js';
+export type { Direction, Point, Site } from './sites.js';
+export { EPSILON, tolerances } from './tolerances.js';
+export { CrystalFamily, CrystalFormType, CrystalSystem, Eigensymmetry, HhlCondition, LineCrystalFormType, PlaneCrystalFamily, PlaneCrystalFormType, PlaneCrystalSystem, TensorProperty, } from './vocabulary.js';
+/**
+ * The version of the package.
+ *
+ * @example
+ * ```ts
+ * import { version } from 'symcrys';
+ * import manifest from 'symcrys/package.json' with { type: 'json' };
+ *
+ * version() === manifest.version; // => true
+ * ```
+ */
+export declare function version(): string;

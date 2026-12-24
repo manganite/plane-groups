@@ -291,8 +291,12 @@ für diese App gilt.
   Bilder trotzdem eng liegen (allgemeine Lagen in p4mm, p3m1, p6mm …), zeigt die Aufgabe das Objekt halb so gross
   (`og=0.5`). Durch die Regel entfallen u. a. alle 6-zähligen Punkte und die Spiegellinien der c-Gruppen; die Liste
   steht in #108 als Grundstock für das anteilige Zählen.
+- **symcrys in Rust** (Thomas, 24.12.2026, crystallography-common#171): `lib/kern/` ist seit v0.18.1 das Paket von
+  manganite/symcrys (Rust mit WebAssembly), ohne Build-Schritt kopiert; Vite später (crystallography-common#174).
+  Versionsangaben und Verweise auf symcrys-ts im folgenden Punkt stammen von der früheren TypeScript-Bibliothek. Probleme
+  und Ideen zu symcrys werden als Issue in manganite/symcrys erfasst.
 - **Rechenkern symcrys** (Thomas, 22.11.2026, symcrys-ts#31, crystallography-common#99): Die Berechnungen der
-  Ebenengruppen wandern Rechnung für Rechnung nach symcrys (`symcrys/plane`, Kopie in `lib/kern/`, Anbindung in
+  Ebenengruppen wandern Rechnung für Rechnung nach symcrys (Kopie in `lib/kern/`, Anbindung in
   `js/kern.js`), wie bei stereography die Punktgruppen. Die bisherige Rechnung der App bleibt jeweils in
   `tests/kern.test.mjs` als unabhängige Gegenprobe (symcrys prüft gegen die ITA 2016, Kap. 2.2, die App gegen ihre
   Abschrift der ITA 2006, Part 6). Was der App in symcrys fehlt, wird ein Issue in symcrys, keine Rechnung in der App.
@@ -303,8 +307,8 @@ für diese App gilt.
   bleibt wie bisher. Zweiter Schritt: Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol eines Punktes
   (`bahn`, `stabilisator`, `lage`); die frühere Rechnung steht in `tests/bisher.mjs`. **Einrasten bleibt vorerst in
   der App** (Thomas, 22.11.2026, symcrys-ts#85): Die App rastet auf die speziellste Lage nach dem Abstand des Punktes zur
-  Lage, symcrys prüft den Abstand der Bilder (bei Spiegellinien und 2-zähligen Punkten halber Radius, in hexagonalen
-  Gittern andere Projektion); symcrys bekommt eine Funktion mit dem Kriterium der App, dann wechselt das Einrasten.
+  Lage, die damalige Bibliothek den Abstand der Bilder; sie sollte eine Funktion mit dem Kriterium der App bekommen.
+  symcrys 0.18.1 misst den Abstand zur Lage (je Koordinate); die Umstellung des Einrastens folgt mit plane-groups#187.
   Ebenso bleibt `art()` (Beschreibung beliebiger Operationen, Normale der Linien) bis symcrys-ts#84. Dritter Schritt:
   die Ecken der asymmetrischen Einheit (`gruppe().ae`). Die Bedingungen der ITA einzeln (Erklärung der gedruckten
   Ungleichungen, `js/asymmetrie.js`, Link `aet`) bleiben in der App: Sie zeigen den gedruckten Text Teil für Teil,
