@@ -134,7 +134,7 @@ export function entwurfStart(sym = ENTWURF_START) {
 
 /**
  * Gewicht eines Vertreters im Entwurf für BASIS_GRENZE: die Zähligkeit der allgemeinen Lage der Gruppe, wo der Vertreter
- * auch liegt (CLAUDE.md, „Muster entwerfen“, Grenze).
+ * auch liegt (GUIDE.md, „Muster entwerfen“, Grenze).
  * @param {string} sym
  */
 export const bahnGewicht = (sym) => gruppe(sym).ordnung;
@@ -341,7 +341,7 @@ export function ausSpeicher(gespeichert) {
 /**
  * Version des Speicherformats (Leitfaden Abschn. 8): steigt, wenn sich das Format ändert; ein Stand mit anderer
  * Version wird verworfen (Startzustand). 2: Feld `warum` heisst `herkunft`, `brechen` und `frei` entfallen
- * (v1.x hatte 1; Entscheidung dazu in CLAUDE.md). 3: neuer Modus „Muster entwerfen“ (Feld `entwurf`), die
+ * (v1.x hatte 1; Entscheidung dazu in GUIDE.md). 3: neuer Modus „Muster entwerfen“ (Feld `entwurf`), die
  * Struktur hat kein `festeGruppe` mehr („Symmetrie festhalten“ zog in den neuen Modus). 4: Zoom statt Lupe in Tafel A
  * (`zoomA`, `ausschnitt` statt `lupe`; #162).
  */

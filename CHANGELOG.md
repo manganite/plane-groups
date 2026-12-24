@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Geändert
+
+- **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
+
 ## [1.8.2] - 2026-12-24
 
 Die App rechnet erstmals mit dem Rechenkern symcrys. Sichtbar ändert sich das Einrasten nahe an Kreuzungen; Link-Adressen und Speicher bleiben gleich.

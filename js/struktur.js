@@ -57,7 +57,7 @@ export function strichSVG(g, A, striche, lo, hi, farben, breite) {
 export function strukturSymmetrie(st) {
   if (!st.basis.length) return null;
   // Zwischenspeicher: dieselbe Struktur wird je Änderung mehrfach bestimmt (Tafel, Kenndaten, Bedienung); die
-  // Bestimmung ist der teuerste Schritt (CLAUDE.md, „Muster entwerfen“, Grenze)
+  // Bestimmung ist der teuerste Schritt (GUIDE.md, „Muster entwerfen“, Grenze)
   const schluessel = JSON.stringify([st.ba, st.gamma, st.basis]);
   const alt = ZULETZT.find((x) => x.schluessel === schluessel);
   if (alt) return alt.r;
