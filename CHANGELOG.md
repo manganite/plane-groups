@@ -6,15 +6,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-24
+
+Die App rechnet erstmals mit dem Rechenkern symcrys. Sichtbar ändert sich das Einrasten nahe an Kreuzungen; Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
-- **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Durch den Austausch bleiben Bedienung, Bilder, Link-Adressen und Speicher gleich (zum Einrasten siehe unten). Braucht Safari bzw. iPadOS 16.4 oder neuer. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 65 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
+- **Rechenkern** symcrys v0.18.1 (Rust, als WebAssembly; crystallography-common#171, #187): Operationen, Symmetrieelemente, Wyckoff-Lagen, Bahnen, Lagesymmetrie, Einrasten und die Ecken der asymmetrischen Einheit der 17 Ebenengruppen kommen aus symcrys (`lib/kern/`, `js/kern.js`). Die frühere Rechnung und die Abschrift der ITA (2006) bleiben als Gegenprobe in den Tests. Braucht Safari bzw. iPadOS 16.4 oder neuer. Beim ersten Aufruf lädt die App zusätzlich den Rechenkern, rund 1,3 MB (komprimiert); danach kommt sie wie bisher aus dem Offline-Speicher.
+- **Einrasten** (#187): Sind mehrere spezielle Lagen in Reichweite, gilt die mit der kleinsten Zähligkeit, unter gleichen die nächste. Sind zwei Linien in Reichweite, etwa nahe einer Kreuzung, springt das Objekt deshalb meist auf die nähere; vorher galt die Lage mit den wenigsten freien Parametern, unter gleichen die in der Liste der ITA zuerst genannte. Auf den Linien *x*, 2*x* und 2*x*, *x* (*p*3*m*1, *p*6*mm*) landet der Punkt zudem geringfügig anders und wird aus etwas grösserem Abstand erfasst.
+- **Zeichnungen und „Herkunft der Elemente“:** An Kreuzungen kann eine andere Linie oben liegen; die Liste der Elemente kann anders geordnet sein und nennt in *p*3*m*1 und *p*6*mm* eine andere gleichwertige Gleitspiegellinie. Die Inhalte sind gleich.
 - **Gemeinsame Grundlage** auf crystallography-common v0.26.0: Werkzeuge für das neue Paket von symcrys.
-- **Einrasten** aus symcrys (#187): Sind mehrere spezielle Lagen in Reichweite, gilt die mit der kleinsten Zähligkeit, unter gleichen die nächste. Sind zwei Linien in Reichweite, etwa nahe einer Kreuzung, springt das Objekt deshalb meist auf die nähere; vorher galt die Lage mit den wenigsten freien Parametern, unter gleichen die in der Liste der ITA zuerst genannte. Auf den Linien *x*, 2*x* und 2*x*, *x* (*p*3*m*1, *p*6*mm*) landet der Punkt zudem geringfügig anders und wird aus etwas grösserem Abstand erfasst.
-- **Rechenkern** (#187): Art der Operationen, Symmetrieelemente, Wyckoff-Lagen mit ihren Koordinaten, die Texte der Symmetrieoperationen und die Erzeugenden kommen aus symcrys. Die Abschrift der ITA (2006) liegt jetzt als Gegenprobe in `tests/ita2006.mjs`. Inhalte gleich; in den Zeichnungen kann an Kreuzungen eine andere Linie oben liegen, in „Herkunft der Elemente“ kann die Liste der Elemente anders geordnet sein und in *p*3*m*1 und *p*6*mm* eine andere gleichwertige Gleitspiegellinie nennen.
-- **Rechenkern:** Die Ecken der asymmetrischen Einheit kommen aus symcrys (aus den gedruckten Ungleichungen); die Erklärung der Bedingungen Teil für Teil bleibt in der App. Verhalten gleich.
-- **Rechenkern:** Bahn, Lagesymmetrie, Zähligkeit und orientiertes Symbol der Wyckoff-Lage eines Punktes kommen aus symcrys (`bahn`, `stabilisator`, `lage` in `js/symmetrie.js`). Die frühere Rechnung steht in `tests/bisher.mjs` als Gegenprobe. Ergebnisse gleich, auch am Rand der Zelle.
-- **Rechenkern** auf symcrys v0.9.0 (symcrys-ts#31): Die Operationen der 17 Ebenengruppen, ihre Zentrierung und die Erzeugenden kommen aus symcrys (`lib/kern/`, `js/kern.js`) statt aus den Koordinaten in `js/ebenengruppen.js`; `tests/kern.test.mjs` vergleicht sie mit der bisherigen Rechnung. Bedienung, Bilder, Link-Adressen und Speicher bleiben gleich.
 - **README:** „Versionen und Releases“ verweist für die Stelle der Version auf den Leitfaden der Familie, Abschn. 9 (crystallography-common#167).
 
 ## [1.8.1] - 2026-11-22
@@ -273,7 +274,8 @@ Erstes Release: App mit den Modi „Ebenengruppen“ und „Gitter und Basis“,
 
 - Gerüst aus der Vorlage von crystallography-common.
 
-[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/manganite/plane-groups/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/manganite/plane-groups/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/manganite/plane-groups/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/manganite/plane-groups/compare/v1.6.0...v1.7.0
