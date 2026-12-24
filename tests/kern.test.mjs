@@ -144,10 +144,36 @@ for (const d of EBENENGRUPPEN) {
         return abstandZurLage(o.R, [o.t[0] + z[0], o.t[1] + z[1]], l.punkt);
       })));
       assert.ok(abstand < 1e-9, `${d.symbol} (${p}): gesetzter Punkt nicht auf ${l.buchstabe}`);
-      assert.ok([0, 1].every((k) => Math.abs(l.punkt[k] - p[k] - Math.round(l.punkt[k] - p[k])) < tol + 1e-9), `${d.symbol} (${p}) → (${l.punkt})`);
+      const weg = Math.max(...[0, 1].map((k) => Math.abs(l.punkt[k] - p[k] - Math.round(l.punkt[k] - p[k]))));
+      assert.ok(weg < tol + 1e-9, `${d.symbol} (${p}) → (${l.punkt})`);
+      // … und zwar auf die nächste Stelle der Lage, nicht auf eine entferntere Linie oder Kopie
+      const kuerzester = Math.min(.../** @type {NonNullable<typeof w>} */ (w).koord.flatMap((k) => g.zentr.map((z) => {
+        const o = liesOp(k);
+        return abstandZurLage(o.R, [o.t[0] + z[0], o.t[1] + z[1]], p);
+      })));
+      assert.ok(weg < kuerzester + 1e-9, `${d.symbol} (${p}) → (${l.punkt}): ${weg}, nächste Stelle ${kuerzester}`);
+      // Freie Parameter: die Variablen der ersten Koordinate der Lage
+      const frei = new Set(/** @type {NonNullable<typeof w>} */ (w).koord[0].match(/[xy]/g) ?? []).size;
+      assert.equal(l.freiheitsgrade, frei, `${d.symbol} ${l.buchstabe}: freie Parameter`);
     }
   });
 }
+
+test('Reihenfolge der Elemente: Drehpunkte nach Koordinaten, parallele Linien beieinander, die ursprungsnächste zuerst', () => {
+  for (const d of EBENENGRUPPEN) {
+    const { drehpunkte, linien } = elemente(gruppe(d.symbol));
+    for (let i = 1; i < drehpunkte.length; i++) {
+      const [a, b] = [drehpunkte[i - 1].punkt, drehpunkte[i].punkt];
+      assert.ok(a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), `${d.symbol}: (${a}) vor (${b})`);
+    }
+    const richtungen = linien.map((l) => String(l.richtung));
+    assert.equal(richtungen.filter((r, i) => r !== richtungen[i - 1]).length, new Set(richtungen).size, `${d.symbol}: Richtungen`);
+    const abstand = linien.map((l) => Math.abs(l.richtung[0] * l.strecke[0][1] - l.richtung[1] * l.strecke[0][0]));
+    for (let i = 1; i < linien.length; i++) {
+      if (richtungen[i] === richtungen[i - 1]) assert.ok(abstand[i] > abstand[i - 1] - 1e-9, `${d.symbol}: Linie ${i}`);
+    }
+  }
+});
 
 test('Einrasten an einer Kreuzung: Die nähere Linie gewinnt', () => {
   // p4mm: 4f (x,x) und 4d (x,0) kreuzen sich nur in Punkten; zwischen beiden Linien zählt der Abstand, nicht die

@@ -67,7 +67,7 @@ export function elementVonOp(g, op) {
   const a = art(op);
   if (a.art === 'dreh') return { typ: 'dreh', n: a.n, punkt: a.punkt, sinn: a.sinn };
   if (a.art !== 'spiegel' && a.art !== 'gleit') return null;
-  // Gleitkomponente modulo der Gitterperiode entlang der Linie (wie in elemente())
+  // Gleitkomponente modulo der Gitterperiode entlang der Linie
   const d = a.richtung;
   const per = gitterperiode(g, d);
   const mu = (Math.abs(d[0]) > Math.abs(d[1]) ? a.gleit[0] / d[0] : a.gleit[1] / d[1]) / per;

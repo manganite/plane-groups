@@ -419,9 +419,8 @@ export function bahn(g, p, tol = TOL_EXAKT) {
 
 /**
  * Lage des Punktes p. Der Punkt wird modulo Gitter reduziert und auf die speziellste
- * Wyckoff-Lage gesetzt, die näher als tol liegt (je Koordinate): die mit der kleinsten Zähligkeit (Punkte vor Linien
- * vor der allgemeinen Lage), unter gleichen die nächste, an der Kreuzung zweier Linien also die nähere. Das
- * Einrasten rechnet symcrys (js/kern.js). Stabilisator, Lagesymmetrie und Zähligkeit gelten für den gesetzten Punkt;
+ * Wyckoff-Lage gesetzt, die näher als tol liegt (je Koordinate): die mit der kleinsten Zähligkeit, unter gleichen
+ * die nächste, von zwei Linien gleicher Zähligkeit also die nähere. Das Einrasten rechnet symcrys (js/kern.js). Stabilisator, Lagesymmetrie und Zähligkeit gelten für den gesetzten Punkt;
  * damit passen sie immer zur gefundenen Wyckoff-Lage. tol muss unter ½ bleiben (grössere Werte gelten als 0,49).
  * Ergebnis: { punkt (eingerastet, in [0, 1)²), wyckoff, buchstabe, zaehligkeit, symbol,
  *             freiheitsgrade, allgemein }

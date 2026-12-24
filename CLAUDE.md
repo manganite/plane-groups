@@ -302,7 +302,9 @@ für diese App gilt.
   Operationen, die Schreibweise „Symmetry operations“ der ITA (`beschreibe`, aus der Art der Operation), die
   Erzeugenden in der Reihenfolge der App (Zentrierung zuletzt), die Erklärung der Bedingungen der asymmetrischen
   Einheit Teil für Teil (`js/asymmetrie.js`, Link `aet`; symcrys gibt nur das Vieleck mit einer Ungleichung je Kante)
-  und die Bestimmung der Gruppe eines Musters (`js/bestimmung.js`, symcrys#376).
+  und die Bestimmung der Gruppe eines Musters (`js/bestimmung.js`, symcrys#376). Ebenso rechnet noch die App für
+  „Herkunft der Elemente“, ob eine Operation modulo Gitterperiode eine Spiegel- oder Gleitspiegellinie ist
+  (`elementVonOp` in `js/herkunft.js`), und die Punktgruppe aus den Matrizen (`punktgruppe` in `js/symmetrie.js`).
   - **Einrasten** (Thomas, 24.12.2026): nach der Regel von symcrys. Unter den Lagen innerhalb der Toleranz gilt die mit
     der kleinsten Zähligkeit, unter gleichen die nächste (Abstand je Koordinate); von zwei Linien gleicher Zähligkeit
     gewinnt also die nähere. Bis
