@@ -14,8 +14,9 @@
 // übergehen, als eine Klasse; ihr Schritt ist der kleinste in der Klasse.
 
 import {
-  art, verknuepfen, translation, erzeugende, bruch, gitterperiode, mod1, clipLinie,
+  art, verknuepfen, translation, erzeugende, bruch, mod1, clipLinie,
 } from './symmetrie.js';
+import { kernLinie } from './kern.js';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Op, Gruppe, Drehpunkt, Linie } from './symmetrie.js' */
@@ -67,14 +68,10 @@ export function elementVonOp(g, op) {
   const a = art(op);
   if (a.art === 'dreh') return { typ: 'dreh', n: a.n, punkt: a.punkt, sinn: a.sinn };
   if (a.art !== 'spiegel' && a.art !== 'gleit') return null;
-  // Gleitkomponente modulo der Gitterperiode entlang der Linie
-  const d = a.richtung;
-  const per = gitterperiode(g, d);
-  const mu = (Math.abs(d[0]) > Math.abs(d[1]) ? a.gleit[0] / d[0] : a.gleit[1] / d[1]) / per;
-  const istSpiegel = nahe(mu - Math.round(mu), 0);
+  const l = kernLinie(g.daten.symbol, a.punkt, a.richtung, a.normale);
   return {
-    typ: istSpiegel ? 'spiegel' : 'gleit', punkt: kanonisch(a.punkt, d), richtung: d, normale: a.normale,
-    gleit: istSpiegel ? [0, 0] : [(d[0] * per) / 2, (d[1] * per) / 2], gleitRoh: a.gleit,
+    typ: l.art, punkt: kanonisch(a.punkt, a.richtung), richtung: a.richtung, normale: a.normale,
+    gleit: [l.gleit[0], l.gleit[1]], gleitRoh: a.gleit,
   };
 }
 

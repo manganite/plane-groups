@@ -43,3 +43,15 @@ export function liesOp(text) {
   const [z1, z2] = teile.map(liesTerm);
   return { R: [[z1[0], z1[1]], [z2[0], z2[1]]], t: [z1[2], z2[2]] };
 }
+
+/** Kürzeste Gittertranslation (mit Zentrierung) entlang der ganzzahligen Richtung d. @param {import('../js/symmetrie.js').Gruppe} g @param {import('../lib/common/js/typen.js').Vec2} d */
+export function gitterperiode(g, d) {
+  let best = 1;
+  for (const z of g.zentr) {
+    for (const lam of [z[0] / (d[0] || Infinity), z[1] / (d[1] || Infinity)]) {
+      if (!Number.isFinite(lam) || lam <= 1e-9 || lam >= 1 - 1e-9) continue;
+      if (Math.abs(z[0] - lam * d[0]) < 1e-6 && Math.abs(z[1] - lam * d[1]) < 1e-6) best = Math.min(best, lam);
+    }
+  }
+  return best;
+}

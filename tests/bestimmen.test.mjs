@@ -4,8 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FLUSSDIAGRAMM, LEITFRAGEN } from '../js/bestimmen.js';
-import { gruppe, elemente, art, gitterperiode } from '../js/symmetrie.js';
+import { gruppe, elemente, art } from '../js/symmetrie.js';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
+import { gitterperiode } from './hilfen.mjs';
 
 /** @import { Knoten } from '../js/bestimmen.js' */
 
