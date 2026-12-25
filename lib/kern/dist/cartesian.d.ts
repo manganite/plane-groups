@@ -25,7 +25,7 @@ export declare function writeCartesianOp(w: Input, op: AnyCartesianOp, name: str
  *
  * Guide: {@link https://manganite.github.io/symcrys/own-groups.html#matrices-in-a-cartesian-frame | Matrices in a Cartesian frame}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-frame | Cartesian frame}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-axes-and-the-reciprocal-lattice | Cartesian axes and the reciprocal lattice}.
  *
  * @example
  * ```ts
@@ -41,7 +41,9 @@ export declare class CartesianOp<T = undefined> {
     #private;
     /**
      * The operation of its `matrix`, by its rows; with the option `timeReversal` an operation of a
-     * magnetic group, combined with time reversal or not.
+     * magnetic group, combined with time reversal or not. Options of which TypeScript does not see
+     * that the time reversal may be absent, such as `flag ? { timeReversal: true } : {}` in the call,
+     * need the kind stated: `new CartesianOp<boolean | undefined>(matrix, options)`.
      *
      * @throws TypeError where an entry is no number or the time reversal no boolean; a `RangeError`
      * for a matrix that is not square of 1, 2 or 3 rows; a {@link SymcrysError} of the kind
@@ -59,16 +61,19 @@ export declare class CartesianOp<T = undefined> {
     } & ([T] extends [boolean | undefined] ? unknown : {
         readonly timeReversal: never;
     }));
-    constructor(matrix: readonly (readonly number[])[], options?: {
+    constructor(matrix: readonly (readonly number[])[] & ([undefined] extends [T] ? unknown : never), options?: {
         readonly timeReversal?: undefined;
     });
-    constructor(matrix: readonly (readonly number[])[], options?: ({
+    constructor(matrix: readonly (readonly number[])[] & ([undefined] extends [T] ? unknown : never), options: (({
         readonly timeReversal: T;
     } | {
         readonly timeReversal?: T | undefined;
     }) & ([T] extends [boolean | undefined] ? unknown : {
         readonly timeReversal: never;
-    }));
+    })) | Extract<T, undefined>);
+    constructor(matrix: readonly (readonly number[])[] & ([boolean | undefined] extends [T] ? unknown : never), options: {
+        readonly timeReversal?: boolean | undefined;
+    } | undefined);
     /**
      * Reads the JSON form that {@link CartesianOp.toJSON} writes, `{ matrix, timeReversal? }`.
      *
@@ -187,7 +192,7 @@ export declare class CartesianOp<T = undefined> {
  *
  * Guide: {@link https://manganite.github.io/symcrys/own-groups.html#matrices-in-a-cartesian-frame | Matrices in a Cartesian frame}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#axes-of-operations | Axes of operations}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#operations | Operations}.
  *
  * @example
  * ```ts
@@ -738,7 +743,7 @@ export declare function cartesianIdentifiedOf(data: Float64Array): CartesianIden
  *
  * Guide: {@link https://manganite.github.io/symcrys/own-groups.html#matrices-in-a-cartesian-frame | Matrices in a Cartesian frame}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-of-a-list-of-operations | Groups of a list of operations}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-given-by-their-operations | Groups given by their operations}.
  *
  * @example
  * ```ts

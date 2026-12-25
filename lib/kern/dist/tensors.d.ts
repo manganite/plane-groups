@@ -300,7 +300,7 @@ export declare const TimeParity: {
  *
  * Guide: {@link https://manganite.github.io/symcrys/tensors.html#the-properties-that-a-group-allows | The properties that a group allows}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#named-properties | Named properties}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#tensors | Tensors}.
  *
  * @example
  * ```ts
@@ -667,6 +667,148 @@ export declare class MagneticTensorSpec {
  * parameters and the rows of its relations. */
 export declare function tensorFormOf(data: Float64Array): TensorForm;
 /**
+ * The components of a tensor form that are the same up to a factor in every allowed tensor.
+ *
+ * Under a setting the components of a class are equal, or equal and opposite, the factor being 1 or
+ * −1; only a totally symmetric tensor of rank 4 has the factor 1/3 as well, xxyy = xxxx/3. A class is
+ * independent, or a sum of independent classes determines it. Given by
+ * {@link TensorForm.componentClasses}. Immutable.
+ *
+ * Guide: {@link https://manganite.github.io/symcrys/tensors.html#the-scheme-of-a-form | The scheme of a form}.
+ *
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#tensors | Tensors}.
+ *
+ * @example
+ * ```ts
+ * import { CrystalClass, TensorProperty } from 'symcrys';
+ *
+ * // The gyration tensor of -42m has g_yy = −g_xx, and no g_zz.
+ * const form = CrystalClass.of('-42m').standardSetting().tensorForm(TensorProperty.spec('Gyrotropic'));
+ * const [one] = form.componentClasses();
+ * one?.components(); // => [[0, 0], [1, 1]]
+ * one?.factors(); // => [1, -1]
+ * ```
+ */
+export declare class ComponentClass {
+    #private;
+    private constructor();
+    /**
+     * Reads the JSON form that {@link ComponentClass.toJSON} writes, `{ components, factors, terms }`.
+     *
+     * @throws TypeError where `json` is no object of these fields; a `RangeError` for fields that do
+     * not fit each other: no component, components of different ranks or of one above 4, those
+     * after the first not in their order, or the first not the lowest of a class with terms, a
+     * component twice, an index that is not 0, 1 or 2, another number of factors than of components,
+     * a first factor that is not 1, a sum of one term, terms not in their order or one twice, or a
+     * number that is not finite; a {@link SymcrysError} of the kind `Overflow` for an index beyond
+     * ±(2⁵³ − 1).
+     * @example
+     * ```ts
+     * import { ComponentClass } from 'symcrys';
+     *
+     * ComponentClass.fromJSON({ components: [[2]], factors: [1], terms: [] }).isIndependent(); // => true
+     * ```
+     */
+    static fromJSON(json: unknown): ComponentClass;
+    /**
+     * The components of the class, each by its indices, 0, 1, 2 for x, y, z: `[0, 1, 1]` is xyy.
+     *
+     * An independent class begins with its independent component; the others follow in their order.
+     * Under a setting all are in their order.
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorProperty } from 'symcrys';
+     *
+     * const form = CrystalClass.of('422').standardSetting().tensorForm(TensorProperty.spec('Gyrotropic'));
+     * form.componentClasses().map((c) => c.components()); // => [[[0, 0], [1, 1]], [[2, 2]]]
+     * ```
+     */
+    components(): readonly (readonly number[])[];
+    /**
+     * The factor of each component: its value over that of the first component, so that the first
+     * factor is 1.
+     *
+     * Under a setting a factor is 1 or −1, for a totally symmetric tensor of rank 4 also 1/3; under a
+     * caller's group it carries the rounding of the matrices.
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorProperty } from 'symcrys';
+     *
+     * // Quartz: d_xxx = −d_xyy = −d_yxy = −d_yyx.
+     * const form = CrystalClass.of('32').standardSetting().tensorForm(TensorProperty.spec('Piezoelectric'));
+     * form.componentClasses()[0]?.factors(); // => [1, -1, -1, -1]
+     * ```
+     */
+    factors(): readonly number[];
+    /**
+     * Whether the class is independent: its first component is one of the independent components of
+     * the form ({@link TensorForm.parameters}).
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorSpec } from 'symcrys';
+     *
+     * const elastic = new TensorSpec('Four', 'Polar', 'SymmetricPairsExchangeable');
+     * const form = CrystalClass.of('6/mmm').standardSetting().tensorForm(elastic);
+     * form.componentClasses().map((c) => c.isIndependent()); // => [true, true, true, false, true, true]
+     * ```
+     */
+    isIndependent(): boolean;
+    /**
+     * The sum that determines the class: the independent classes in it, each as its index in the list
+     * and the coefficient of its first component. Empty for an independent class.
+     *
+     * The first component of the class is the sum of the first components of these classes, each
+     * times its coefficient. There are two of them or more: with one, the class would be a part of
+     * that one.
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorSpec } from 'symcrys';
+     *
+     * // The elastic constants of a hexagonal crystal have c66 = (c11 − c12)/2.
+     * const elastic = new TensorSpec('Four', 'Polar', 'SymmetricPairsExchangeable');
+     * const classes = CrystalClass.of('6/mmm').standardSetting().tensorForm(elastic).componentClasses();
+     * classes[3]?.components()[0]; // => [0, 1, 0, 1]
+     * classes[3]?.terms(); // => [[0, 0.5], [1, -0.5]]
+     * ```
+     */
+    terms(): readonly (readonly [number, number])[];
+    /**
+     * The JSON form, `{ components, factors, terms }`, which {@link ComponentClass.fromJSON} reads.
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorProperty } from 'symcrys';
+     *
+     * const form = CrystalClass.of('6mm').standardSetting().tensorForm(TensorProperty.spec('Pyroelectric'));
+     * JSON.stringify(form.componentClasses()); // => '[{"components":[[2]],"factors":[1],"terms":[]}]'
+     * ```
+     */
+    toJSON(): {
+        components: readonly (readonly number[])[];
+        factors: readonly number[];
+        terms: readonly (readonly [number, number])[];
+    };
+    /**
+     * Whether the two are the same class, compared number by number.
+     *
+     * @throws TypeError where `other` is no `ComponentClass`.
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorProperty } from 'symcrys';
+     *
+     * const spec = TensorProperty.spec('Pyroelectric');
+     * const [a] = CrystalClass.of('6mm').standardSetting().tensorForm(spec).componentClasses();
+     * const [b] = CrystalClass.of('4mm').standardSetting().tensorForm(spec).componentClasses();
+     * a !== undefined && b !== undefined && a.equals(b); // => true
+     * ```
+     */
+    equals(other: ComponentClass): boolean;
+}
+/**
  * The form of a property tensor under a point group of space: which components vanish, which are
  * independent, and how the others follow from these.
  *
@@ -694,12 +836,15 @@ export declare class TensorForm {
     private constructor();
     /**
      * Reads the JSON form that {@link TensorForm.toJSON} writes,
-     * `{ rank, basis, parameters, relations }`.
+     * `{ rank, basis, parameters, relations, componentClasses }`.
      *
      * @throws TypeError where `json` is no object of these fields; a `RangeError` for fields that do
      * not fit each other: rows of another length than 3ⁿ, an entry that is not finite, a parameter
-     * that is no list of n indices from 0 to 2, or another number of rows than of components; a
-     * {@link SymcrysError} of the kind `Overflow` for an index beyond ±(2⁵³ − 1).
+     * that is no list of n indices from 0 to 2, another number of rows than of components, a class of
+     * components of another rank, a term that names no independent class, not one independent class
+     * for each parameter, a component in two classes, or classes not in the order of their first
+     * components; a {@link SymcrysError} of the kind `Overflow` for an index beyond ±(2⁵³ − 1); the
+     * errors of {@link ComponentClass.fromJSON}.
      * @example
      * ```ts
      * import { CrystalClass, TensorForm, TensorProperty } from 'symcrys';
@@ -774,14 +919,40 @@ export declare class TensorForm {
      */
     relations(): readonly (readonly number[])[];
     /**
-     * The JSON form, `{ rank, basis, parameters, relations }`, which {@link TensorForm.fromJSON}
-     * reads.
+     * The components that do not vanish, in classes: those of a class are the same up to a factor in
+     * every allowed tensor, under a setting nearly always equal, or equal and opposite
+     * ({@link ComponentClass.factors}).
+     *
+     * This is what a scheme of the form shows, and a list of its relations: equal components in one
+     * class, a component in no class zero, and a class that is not independent the sum of others
+     * ({@link ComponentClass.terms}). The classes are in the order of their first components, and one
+     * begins with each of the independent components ({@link TensorForm.parameters}).
+     *
+     * Under a caller's group components count as equal, or as zero, within the errors of the matrices
+     * given, and at least within about 10⁻⁸ in a tensor of length 1, the root of the sum of the
+     * squares of its components: the bound by which the independent components are told from the
+     * others. A smaller difference is in the basis and not in the classes.
      *
      * @example
      * ```ts
      * import { CrystalClass, TensorProperty } from 'symcrys';
      *
-     * JSON.stringify(CrystalClass.of('m-3m').standardSetting().tensorForm(TensorProperty.spec('Pyroelectric'))); // => '{"rank":"One","basis":[],"parameters":[],"relations":[[1,0,0],[0,1,0],[0,0,1]]}'
+     * // Quartz: d_xxx = −d_xyy = −d_yxy = −d_yyx and d_xyz = d_xzy = −d_yxz = −d_yzx.
+     * const form = CrystalClass.of('32').standardSetting().tensorForm(TensorProperty.spec('Piezoelectric'));
+     * const name = (indices: readonly number[]): string => indices.map((i) => 'xyz'[i]).join('');
+     * form.componentClasses().map((c) => c.components().map(name)); // => [['xxx', 'xyy', 'yxy', 'yyx'], ['xyz', 'xzy', 'yxz', 'yzx']]
+     * ```
+     */
+    componentClasses(): readonly ComponentClass[];
+    /**
+     * The JSON form, `{ rank, basis, parameters, relations, componentClasses }`, which
+     * {@link TensorForm.fromJSON} reads.
+     *
+     * @example
+     * ```ts
+     * import { CrystalClass, TensorProperty } from 'symcrys';
+     *
+     * JSON.stringify(CrystalClass.of('m-3m').standardSetting().tensorForm(TensorProperty.spec('Pyroelectric'))); // => '{"rank":"One","basis":[],"parameters":[],"relations":[[1,0,0],[0,1,0],[0,0,1]],"componentClasses":[]}'
      * ```
      */
     toJSON(): {
@@ -789,6 +960,7 @@ export declare class TensorForm {
         basis: readonly (readonly number[])[];
         parameters: readonly (readonly number[])[];
         relations: readonly (readonly number[])[];
+        componentClasses: readonly ComponentClass[];
     };
     /**
      * Whether the two are the same form, compared number by number.

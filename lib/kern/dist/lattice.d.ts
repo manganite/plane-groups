@@ -42,16 +42,17 @@ export type ReciprocalVector = Hkl | readonly Rational[] | readonly number[];
  * A basis of a lattice in Cartesian coordinates, its edge vectors the columns of a matrix.
  *
  * The edge vectors are a, b, c in space, a and b in the plane, a on the line. The basis gives the
- * metric tensor, the reciprocal basis, the Cartesian vectors of directions and of the normals of
- * faces, the angles between them, the parameters of the cell, and which operations are symmetries
- * of the lattice. The lattice is the one the basis spans; the basis of a centred cell spans the
+ * metric tensor, the volume of the cell, the reciprocal basis, the Cartesian vectors of directions
+ * and of the normals of faces, the coefficients of a Cartesian vector, the angles between
+ * directions and between faces, the parameters of the cell, and which operations are symmetries of
+ * the lattice. The lattice is the one the basis spans; the basis of a centred cell spans the
  * lattice of its corners alone. Lengths are in the unit of the caller. Made from its matrix, from
- * the parameters of a cell ({@link CellParameters.latticeBasis}) or for a setting
- * ({@link Setting.latticeBasis}). Immutable.
+ * the parameters of a cell ({@link CellParameters.latticeBasis}) or for a setting ({@link
+ * Setting.latticeBasis}). Immutable.
  *
  * Guide: {@link https://manganite.github.io/symcrys/lattices.html#the-basis-of-a-lattice | The basis of a lattice}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-frame | Cartesian frame}, {@link https://manganite.github.io/symcrys/conventions.html#metric-of-a-cell | Metric of a cell}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-axes-and-the-reciprocal-lattice | Cartesian axes and the reciprocal lattice}, {@link https://manganite.github.io/symcrys/conventions.html#tolerances | Tolerances}.
  *
  * @example
  * ```ts
@@ -117,6 +118,25 @@ export declare class LatticeBasis {
      */
     metric(): readonly (readonly number[])[];
     /**
+     * The volume V of the cell, in the plane its area, on a line its length: positive, whatever the
+     * handedness of the basis, in the unit of length cubed (squared in the plane).
+     *
+     * Over the product of the edge lengths, V/(abc), it says how flat the cell is: 1 for perpendicular
+     * edges, 0 for edges in one plane. This is the volume where the edges have the length 1.
+     *
+     * @throws a {@link SymcrysError} of the kind `OutOfRange` for a volume too large for a `number`, or
+     * so small that a `number` rounds it to zero.
+     * @example
+     * ```ts
+     * import { CellParameters } from 'symcrys';
+     *
+     * // The primitive cell of a lattice cF, a = b = c and all angles 60°: V/(abc) is √2/2.
+     * const primitive = new CellParameters({ a: 1, b: 1, c: 1, alpha: 60, beta: 60, gamma: 60 });
+     * primitive.latticeBasis().volume().toFixed(4); // => '0.7071'
+     * ```
+     */
+    volume(): number;
+    /**
      * The reciprocal basis: its vectors a*, b*, c*, the columns of a Cartesian matrix, with
      * aᵢ · a*ⱼ = 1 for i = j and 0 otherwise, without the factor 2π.
      *
@@ -164,6 +184,46 @@ export declare class LatticeBasis {
      * ```
      */
     faceNormal(hkl: ReciprocalVector): readonly number[];
+    /**
+     * The coefficients u, v, w of a Cartesian vector in the basis, with the vector u a + v b + w c: the
+     * way back from {@link LatticeBasis.direction}.
+     *
+     * They are those of the vector with its length, in general no integers. As a {@link DirectVector}
+     * they give the direction of the vector again, unless it is zero, and they are the coordinates of
+     * the point at the end of the vector from the origin. A coefficient that vanishes can be left as
+     * a rounding error.
+     *
+     * @throws TypeError where `vector` is no array of numbers; a `RangeError` for a vector of another
+     * dimension; a {@link SymcrysError} of the kind `NotFinite` for a component that is not finite,
+     * `OutOfRange` for a coefficient beyond the range of a `number`, or one not zero that would round to
+     * zero.
+     * @example
+     * ```ts
+     * import { LatticeBasis } from 'symcrys';
+     *
+     * // (4, 4, 10) = 3/2 a + b + 2 c.
+     * const basis = new LatticeBasis([[2, 1, 0], [0, 4, 0], [0, 0, 5]]);
+     * basis.directCoefficients([4, 4, 10]); // => [1.5, 1, 2]
+     * ```
+     */
+    directCoefficients(vector: readonly number[]): readonly number[];
+    /**
+     * The coefficients h, k, l of a Cartesian vector in the reciprocal basis, with the vector
+     * h a* + k b* + l c*: the way back from {@link LatticeBasis.faceNormal}.
+     *
+     * They are the scalar products of the vector with a, b and c, in general no integers, as for
+     * {@link LatticeBasis.directCoefficients}. As a {@link ReciprocalVector} they give the direction of
+     * the vector again, the normal of a face, unless it is zero.
+     *
+     * @throws The errors of {@link LatticeBasis.directCoefficients}.
+     * @example
+     * ```ts
+     * import { LatticeBasis } from 'symcrys';
+     *
+     * new LatticeBasis([[2, 0], [0, 4]]).reciprocalCoefficients([0.5, 0.75]); // => [1, 3]
+     * ```
+     */
+    reciprocalCoefficients(vector: readonly number[]): readonly number[];
     /**
      * The angle between two directions in degrees, from 0° to 180°.
      *
@@ -225,7 +285,8 @@ export declare class LatticeBasis {
      * another dimension; a {@link SymcrysError} of the kind `InvalidTolerance` for a tolerance that
      * is not above 0 and below 1 (`tolerances.METRIC_TENSORS_TOLERANCE_BOUND`), `NotClosed` where two
      * operations of the list are symmetries within the tolerance, but their product, also in the
-     * list, is not: with this tolerance the answer is no group.
+     * list, is not: with this tolerance the answer is no group. The error says how much the product
+     * distorts the cell.
      * @example
      * ```ts
      * import { CrystalClass, LatticeBasis } from 'symcrys';
@@ -235,6 +296,9 @@ export declare class LatticeBasis {
      * tetragonal.operationsInBravaisGroup(CrystalClass.of('m-3m').standardSetting().operations()).length; // => 16
      * ```
      */
+    operationsInBravaisGroup(operations: readonly PointOp[], options?: {
+        readonly tolerance?: number | undefined;
+    }): readonly number[];
     operationsInBravaisGroup(operations: readonly PointOp[] | readonly PointOp<boolean>[], options?: {
         readonly tolerance?: number | undefined;
     }): readonly number[];
@@ -290,7 +354,7 @@ export declare class LatticeBasis {
  *
  * Guide: {@link https://manganite.github.io/symcrys/lattices.html#the-parameters-of-a-cell-and-their-restrictions | The parameters of a cell and their restrictions}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-frame | Cartesian frame}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-axes-and-the-reciprocal-lattice | Cartesian axes and the reciprocal lattice}.
  *
  * @example
  * ```ts
@@ -471,7 +535,7 @@ export declare class CellParameters {
  *
  * Guide: {@link https://manganite.github.io/symcrys/lattices.html#the-parameters-of-a-cell-and-their-restrictions | The parameters of a cell and their restrictions}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-frame | Cartesian frame}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#cartesian-axes-and-the-reciprocal-lattice | Cartesian axes and the reciprocal lattice}.
  *
  * @example
  * ```ts

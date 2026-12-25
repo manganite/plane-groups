@@ -11,7 +11,7 @@ export { AsymmetricUnit, SymmetryElement, SymmetryElementKind } from './elements
 export type { Facet, Inequality } from './elements.js';
 export { CrystalForm } from './forms.js';
 export { AffineGroup, AffineIdentified, PointGroupMap } from './groups.js';
-export { Hkil, Hkl, SymbolicIndex, SymbolicIndices, Uvtw, Uvw } from './indices.js';
+export { Hkil, Hkl, SymbolicDirection, SymbolicIndex, SymbolicIndices, Uvtw, Uvw } from './indices.js';
 export { BlackWhitePointGroup, CrystalClass, FriezeGroup, LineGroup, LinePointGroup, MagneticPointGroup, PlaneGroup, PlanePointGroup, } from './keys.js';
 export type { AffineGroupKey, BlackWhitePointGroupSymbol, CatalogueKey, CrystalClassSymbol, FriezeGroupSymbol, LineGroupSymbol, LinePointGroupSymbol, MagneticGroupKey, MagneticPointGroupSymbol, PlaneGroupSymbol, PlanePointGroupSymbol, PointGroupKey, } from './keys.js';
 export { CellAngles, CellParameters, LatticeBasis, PlaneCellParameters } from './lattice.js';
@@ -21,7 +21,7 @@ export type { AffineOp, PointOp } from './operations.js';
 export { MagneticWyckoffPosition, WyckoffDistance, WyckoffPosition } from './positions.js';
 export { Rational } from './rational.js';
 export { FamilyGroupMap, Setting } from './setting.js';
-export { IntrinsicSymmetry, MagneticTensorProperty, MagneticTensorSpec, Tensor, TensorForm, TensorKind, TensorRank, TensorSpec, TimeParity, VoigtFactor, } from './tensors.js';
+export { IntrinsicSymmetry, MagneticTensorProperty, MagneticTensorSpec, Tensor, ComponentClass, TensorForm, TensorKind, TensorRank, TensorSpec, TimeParity, VoigtFactor, } from './tensors.js';
 export { Identified, OrbitEntry, SiteSymmetry } from './sites.js';
 export type { Direction, Point, Site } from './sites.js';
 export { EPSILON, tolerances } from './tolerances.js';

@@ -7,8 +7,8 @@ import { herkunft, herleitung, herkunftVon, schrittVon, elementSchluessel, eleme
 import { elementeImBereich, aufbauElemente, erklaerungsDaten, metrik, tafelA } from '../js/zeichnung.js';
 import { erklaerungHTML, regel, vektorText } from '../js/herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, GITTER_START } from '../js/zustand.js';
-import { liesOp, translation } from '../js/symmetrie.js';
-import { da } from './hilfen.mjs';
+import { translation } from '../js/symmetrie.js';
+import { da, liesOp } from './hilfen.mjs';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Op } from '../js/symmetrie.js' */

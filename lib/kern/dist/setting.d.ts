@@ -6,6 +6,7 @@ import type { AffineOperationDescription, OperationDescription, SymbolPosition }
 import type { AsymmetricUnit, SymmetryElement } from './elements.js';
 import type { CrystalForm } from './forms.js';
 import { Hkl, Uvw } from './indices.js';
+import type { SymbolicDirection } from './indices.js';
 import { LatticeBasis } from './lattice.js';
 import type { CoordinateChange } from './change.js';
 import type { MagneticWyckoffPosition, WyckoffDistance, WyckoffPosition } from './positions.js';
@@ -43,7 +44,7 @@ export declare function settingOf<K extends Exclude<CatalogueKey, BlackWhitePoin
  *
  * Guide: {@link https://manganite.github.io/symcrys/settings.html | Settings}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#settings | Settings}, {@link https://manganite.github.io/symcrys/conventions.html#operations-and-their-order | Operations and their order}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#settings | Settings}, {@link https://manganite.github.io/symcrys/conventions.html#operations | Operations}.
  *
  * @example
  * ```ts
@@ -337,6 +338,40 @@ export declare class Setting<K extends Exclude<CatalogueKey, BlackWhitePointGrou
     cartesianGroup(this: Setting<MagneticPointGroup>): CartesianGroup<boolean>;
     cartesianGroup(this: Setting<PointGroupKey>): CartesianGroup<boolean | undefined>;
     /**
+     * The Wyckoff position of a direction in Cartesian coordinates, such as the normal of a surface,
+     * within a tolerance: that of the points on the direction, seen from the origin.
+     *
+     * The direction lies in the frame of the {@link Setting.cartesianOperations}, and it is set onto an
+     * axis or a plane as {@link CartesianGroup.siteSymmetry} of the {@link Setting.cartesianGroup} sets
+     * it, so that the two always agree. The `tolerance`, 10⁻⁵ (`EPSILON`) where it is not given, is the
+     * distance of the unit vector from the element. {@link Setting.wyckoffPosition}, of a point by its
+     * coordinates in the basis, compares each coordinate instead, so that near the tolerance its answer
+     * can be another for the same direction. The position `o`, the origin where it is a position of its
+     * own, is that of no direction.
+     *
+     * @throws The errors of {@link CartesianGroup.siteSymmetry} for the direction and the tolerance; a
+     * `TypeError` for a setting of a group with translations.
+     * @example
+     * ```ts
+     * import { CrystalClass } from 'symcrys';
+     *
+     * // A pole at 1.2·10⁻⁴ from the mirror plane x,y,y of m-3m.
+     * const cubic = CrystalClass.of('m-3m').standardSetting();
+     * const pole = [0.390524, 0.650873, 0.651042];
+     * cubic.cartesianWyckoffPosition(pole).siteSymmetrySymbol(); // => '1'
+     * cubic.cartesianWyckoffPosition(pole, { tolerance: 1e-3 }).siteSymmetrySymbol(); // => '..m'
+     * ```
+     */
+    cartesianWyckoffPosition(this: Setting<MagneticPointGroup>, direction: readonly number[], options?: {
+        readonly tolerance?: number | undefined;
+    }): MagneticWyckoffPosition;
+    cartesianWyckoffPosition(this: Setting<CrystalClass | PlanePointGroup | LinePointGroup>, direction: readonly number[], options?: {
+        readonly tolerance?: number | undefined;
+    }): WyckoffPosition;
+    cartesianWyckoffPosition(this: Setting<PointGroupKey>, direction: readonly number[], options?: {
+        readonly tolerance?: number | undefined;
+    }): WyckoffPosition | MagneticWyckoffPosition;
+    /**
      * The map of the operations onto the point group, (W, w) ↦ W: the operations of the point group,
      * and which of them each of the {@link Setting.operations} has as its linear part.
      *
@@ -445,6 +480,49 @@ export declare class Setting<K extends Exclude<CatalogueKey, BlackWhitePointGrou
      * ```
      */
     symbolPositions(this: Setting<PointGroupKey>): readonly SymbolPosition[];
+    /**
+     * The polar axes of a point group in this setting: the axes of its rotations whose two senses are
+     * not equivalent.
+     *
+     * They are equivalent to each other, each given in the sense that an operation carries the first
+     * one onto. A direction can be polar without being an axis: every direction is that is not among
+     * the {@link Setting.nonpolarDirections}, so that the classes `1` and `m` have polar directions
+     * but no polar axis. In the plane and on a line no rotation has an axis, and the list is empty. A
+     * magnetic point group has the polar axes of its crystal class: the two senses are compared as
+     * directions, which time reversal leaves as they are.
+     *
+     * @throws TypeError for a setting of a group with translations.
+     * @example
+     * ```ts
+     * import { CrystalClass } from 'symcrys';
+     *
+     * // The twofold axes of quartz, class 32, are polar, its threefold axis is not.
+     * CrystalClass.of('32').standardSetting().polarAxes().map(String); // => ['[100]', '[010]', '[-1-10]']
+     * ```
+     */
+    polarAxes(this: Setting<PointGroupKey>): readonly Uvw[];
+    /**
+     * The nonpolar directions of a point group in this setting: those that an operation carries onto
+     * their opposites, as sets with free letters, equivalent sets together.
+     *
+     * A set is a plane of directions, such as those normal to a twofold axis, or one direction, the
+     * normal of a mirror plane or the axis of a rotoinversion that lies in no such plane. Every other
+     * direction is polar. Where the group holds the inversion every direction is nonpolar, `[u,v,w]`,
+     * and there is no set where every direction is polar. The sets are in the order of the symmetry
+     * directions to which they belong. A magnetic point group has the nonpolar directions of its
+     * crystal class.
+     *
+     * @throws TypeError for a setting of a group with translations.
+     * @example
+     * ```ts
+     * import { CrystalClass } from 'symcrys';
+     *
+     * // In quartz the directions normal to a twofold axis.
+     * const sets = CrystalClass.of('32').standardSetting().nonpolarDirections();
+     * sets.map((equivalent) => equivalent.map(String)); // => [['[u,2u,w]', '[2u,u,w]', '[u,-u,w]']]
+     * ```
+     */
+    nonpolarDirections(this: Setting<PointGroupKey>): readonly (readonly SymbolicDirection[])[];
     /**
      * The site symmetry of a direction, a face or a point: the operations of the group that leave it
      * unchanged.

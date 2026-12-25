@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { kernErzeugende, kernOperationen } from '../js/kern.js';
 import {
-  anwenden, art, bahn, elemente, gruppe, lage, liesOp, linieText, mod1, reduziert, stabilisator, translation, verknuepfen,
+  anwenden, art, bahn, elemente, gruppe, lage, linieText, mod1, reduziert, stabilisator, translation, verknuepfen,
 } from '../js/symmetrie.js';
 import { abstandZurLage, artBisher, bahnBisher, elementeBisher, lageRegel, lagesymbolBisher, stabilisatorBisher } from './bisher.mjs';
+import { liesOp } from './hilfen.mjs';
 import { ita2006 } from './ita2006.mjs';
 
 /** @import { Op } from '../js/symmetrie.js' */

@@ -8,6 +8,9 @@ export declare function reciprocalInput(value: unknown, name: string, operation:
  * `Rational`s, in floating point where they are numbers, and its input: a
  * `TypeError` for a value that is no array, or a mix. Every question of a point reads it here. */
 export declare function pointInput(value: unknown, operation: string): ['exact' | 'float', Float64Array];
+/** The kind and the input of the values of parameters that a caller passes to `operation`, read as
+ * {@link pointInput} reads a point. */
+export declare function valuesInput(value: unknown, operation: string): ['exact' | 'float', Float64Array];
 /** The input of a vector `value` of the kind `kind`, the argument `name` of `operation`, as the
  * native module reads it (`Coefficients` of `src/vectors.rs`): integer indices, `Rational`s or
  * numbers. */

@@ -9,7 +9,7 @@
 import { ebenengruppe } from './ebenengruppen.js';
 import {
   kernArt, kernAsymmetrischeEinheit, kernBahn, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie, kernOperationen,
-  kernWyckoffLagen,
+  kernPunktAufLage, kernWyckoffLagen,
 } from './kern.js';
 
 /** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
@@ -71,41 +71,6 @@ function affinText(c, d, v = 'x') {
     s = s === '' ? b : (b.startsWith('-') ? `${s}${b}` : `${s}+${b}`);
   }
   return s;
-}
-
-/**
- * Affinen Ausdruck in x, y lesen, z. B. „-x+y“, „2x“, „x+1/2“, „3/4“.
- * Ergebnis: [Koeffizient von x, Koeffizient von y, Konstante].
- * @param {string} s
- * @returns {[number, number, number]}
- */
-function liesTerm(s) {
-  /** @type {[number, number, number]} */
-  const out = [0, 0, 0];
-  const terme = s.replace(/\s/g, '').match(/[+-]?[^+-]+/g);
-  if (!terme) throw new Error(`leerer Ausdruck: „${s}“`);
-  for (const term of terme) {
-    const m = term.match(/^([+-]?)(\d*(?:\/\d+)?)([xy]?)$/);
-    if (!m || (m[2] === '' && m[3] === '')) throw new Error(`unbekannter Term „${term}“ in „${s}“`);
-    const vz = m[1] === '-' ? -1 : 1;
-    let zahl = 1;
-    if (m[2] !== '') {
-      const [z, n] = m[2].split('/').map(Number);
-      zahl = n ? z / n : z;
-    }
-    if (m[3] === 'x') out[0] += vz * zahl;
-    else if (m[3] === 'y') out[1] += vz * zahl;
-    else out[2] += vz * zahl;
-  }
-  return out;
-}
-
-/** Koordinatenpaar wie in ITA („-x+1/2,y“) als affine Abbildung { R, t }. @param {string} text @returns {Op} */
-export function liesOp(text) {
-  const teile = text.split(',');
-  if (teile.length !== 2) throw new Error(`kein Koordinatenpaar: „${text}“`);
-  const [z1, z2] = teile.map(liesTerm);
-  return { R: [[z1[0], z1[1]], [z2[0], z2[1]]], t: [z1[2], z2[2]] };
 }
 
 /** Operation als Koordinatenpaar in ITA-Schreibweise („-x+1/2,y“). @param {Op} op */
@@ -448,13 +413,11 @@ export function lage(g, p, tol = TOL_LAGE) {
  * @returns {Vec2}
  */
 export function punktAufLage(g, b, p) {
-  const w = g.wyckoff.find((x) => x.b === b);
-  if (!w) throw new Error(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`);
-  const o = liesOp(w.koord[0]);
+  if (!g.wyckoff.some((x) => x.b === b)) throw new Error(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`);
   /** @type {Vec2[]} */
   const versuche = [/** @type {Vec2} */ (p.map(mod1)), [0.137, 0.291], [0.213, 0.389], [0.371, 0.173], [0.083, 0.447]];
   for (const q of versuche) {
-    const r = /** @type {Vec2} */ (anwenden(o, q).map(mod1));
+    const r = /** @type {Vec2} */ (kernPunktAufLage(g.daten.symbol, b, q).map(mod1));
     if (lage(g, r).buchstabe === b) return r;
   }
   throw new Error(`kein Punkt auf ${b} in ${g.daten.symbol} gefunden`);
