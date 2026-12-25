@@ -2,12 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
-import { gruppe, verknuepfen, beschreibe, erzeugende, art } from '../js/symmetrie.js';
+import { gruppe, verknuepfen, beschreibe, erzeugende } from '../js/symmetrie.js';
 import { herkunft, herleitung, herkunftVon, schrittVon, elementSchluessel, elementVonOp, vorbild } from '../js/herkunft.js';
 import { elementeImBereich, aufbauElemente, erklaerungsDaten, metrik, tafelA } from '../js/zeichnung.js';
 import { erklaerungHTML, regel, vektorText } from '../js/herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, GITTER_START } from '../js/zustand.js';
 import { translation } from '../js/symmetrie.js';
+import { artBisher } from './bisher.mjs';
 import { da, gitterperiode, liesOp } from './hilfen.mjs';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
@@ -269,7 +270,7 @@ test('elementVonOp (Linien aus symcrys) gleich der früheren Rechnung über die 
   for (const d of EBENENGRUPPEN) {
     const g = gruppe(d.symbol);
     for (const { op } of herkunft(g).knoten.values()) {
-      const el = elementVonOp(g, op); const a = art(op);
+      const el = elementVonOp(g, op); const a = artBisher(op);
       if (a.art !== 'spiegel' && a.art !== 'gleit') { assert.equal(el?.typ, a.art === 'dreh' ? 'dreh' : undefined); continue; }
       const r = a.richtung; const per = gitterperiode(g, r);
       const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.gleit[0] / r[0] : a.gleit[1] / r[1]) / per;
@@ -277,10 +278,20 @@ test('elementVonOp (Linien aus symcrys) gleich der früheren Rechnung über die 
       assert.ok(el && el.typ !== 'dreh');
       assert.equal(el.typ, spiegel ? 'spiegel' : 'gleit', `${d.symbol}: ${beschreibe(op)}`);
       assert.deepEqual(el.gleit, spiegel ? [0, 0] : [(r[0] * per) / 2 + 0, (r[1] * per) / 2 + 0], `${d.symbol}: ${beschreibe(op)}`);
-      assert.deepEqual(el.gleitRoh, a.gleit);
+      assert.deepEqual([el.richtung, el.normale], [a.richtung, a.normale], `${d.symbol}: ${beschreibe(op)}`);
+      el.gleitRoh.forEach((x, i) => assert.ok(Math.abs(x - a.gleit[i]) < 1e-9, `${d.symbol}: ${beschreibe(op)}`));
+      // derselbe Punkt der Linie, unabhängig von der Operation: der Schnitt mit y = 0, bei Linien ∥ a der mit x = 0
+      const s = r[1] !== 0 ? -a.punkt[1] / r[1] : -a.punkt[0] / r[0];
+      el.punkt.forEach((x, i) => assert.ok(Math.abs(x - (a.punkt[i] + s * r[i])) < 1e-9, `${d.symbol}: ${beschreibe(op)}`));
       linien++;
       if (spiegel && a.art === 'gleit') verschoben++;
     }
   }
   assert.ok(linien > 3000 && verschoben > 500, `${linien} Linien, ${verschoben} Gleitspiegelungen auf Spiegellinien`);
+});
+
+test('elementVonOp weist eine Operation ab, deren Linie nicht zur Gruppe gehören kann, auch nach der Suche', () => {
+  const g = gruppe('pm');
+  herkunft(g);
+  assert.throws(() => elementVonOp(g, liesOp('-x+1/12,y')), /kein Vielfaches von 1\/12/);
 });

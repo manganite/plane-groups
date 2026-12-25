@@ -137,12 +137,12 @@ export function kernPunktAufLage(symbol, b, werte) {
 }
 
 /**
- * Translation als Bruch: Die Operationen der Ebenengruppen, ihre Verknüpfungen und ihre Kopien im Gitter haben
- * Vielfache von 1/12. @param {number} v
+ * Zahl als Bruch: Die Translationen der Operationen der Ebenengruppen, ihrer Verknüpfungen und ihrer Kopien im Gitter und
+ * die Punkte auf ihren Linien haben Vielfache von 1/12. @param {number} v
  */
 function alsBruch(v) {
   const z = Math.round(v * 12);
-  if (Math.abs(v * 12 - z) > 1e-6) throw new Error(`Translation ${v} ist kein Vielfaches von 1/12`);
+  if (Math.abs(v * 12 - z) > 1e-6) throw new Error(`${v} ist kein Vielfaches von 1/12`);
   return new Rational(z, 12);
 }
 
@@ -173,22 +173,23 @@ export function kernArt(op) {
   }
 }
 
-/** Spiegel- und Gleitspiegellinien, je Symbol, Normale und Lage einmal gelesen. @type {Map<string, { art: 'spiegel' | 'gleit', gleit: Vec2 }>} */
+/** Spiegel- und Gleitspiegellinien, je Symbol, Richtung und Lage einmal gelesen. @type {Map<string, { art: 'spiegel' | 'gleit', gleit: Vec2 }>} */
 const linien = new Map();
 
 /**
  * Element der Ebenengruppe auf einer Linie, die zu einer ihrer Spiegelungen oder Gleitspiegelungen gehört: Spiegellinie,
  * sobald eine Operation der Gruppe an ihr spiegelt, sonst Gleitspiegellinie mit der kürzesten Gleitkomponente, in
  * Richtung `richtung`. Eine Gleitspiegelung um eine Gittertranslation gehört damit zur Spiegellinie.
+ * Das Ergebnis nicht verändern.
  * @param {string} symbol @param {Vec2} punkt Punkt auf der Linie @param {Vec2} richtung @param {Vec2} normale beide ganzzahlig wie bei kernArt
  * @returns {{ art: 'spiegel' | 'gleit', gleit: Vec2 }}
  */
 export function kernLinie(symbol, punkt, richtung, normale) {
+  const p = [alsBruch(punkt[0]), alsBruch(punkt[1])]; // vor dem Nachschlagen: weist fremde Linien immer ab
   const abstand = Math.round((richtung[0] * punkt[1] - richtung[1] * punkt[0]) * 12);
   const kennung = `${symbol};${richtung};${abstand}`;
   let l = linien.get(kennung);
   if (!l) {
-    const p = [alsBruch(punkt[0]), alsBruch(punkt[1])];
     const x = von(symbol).aufstellung.symmetryElementsIn(p, p)
       .find((e) => e.axis && e.axis.indices[0] * normale[1] === e.axis.indices[1] * normale[0]);
     if (!x) throw new Error(`keine Linie von ${symbol} durch ${punkt} in Richtung ${richtung}`);

@@ -218,8 +218,8 @@ erfasst; was fehlt, wird keine Rechnung in der App.
   (`js/bestimmung.js`, symcrys#376) und `punktgruppe` (`js/symmetrie.js`).
 - **Einrasten** nach der Regel von symcrys: unter den Lagen in der Toleranz die mit der kleinsten Zähligkeit, unter
   gleichen die nächste (Abstand je Koordinate).
-- **Gegenprobe:** `tests/ita2006.mjs` und `tests/bisher.mjs`, verglichen in `tests/kern.test.mjs`. In
-  `js/ebenengruppen.js` steht nur, was symcrys nicht hat.
+- **Gegenprobe:** `tests/ita2006.mjs` und `tests/bisher.mjs`, verglichen in `tests/kern.test.mjs`, die Linie einer
+  Operation in `tests/herkunft.test.mjs`. In `js/ebenengruppen.js` steht nur, was symcrys nicht hat.
 - **Reihenfolge der Elemente:** Drehpunkte nach Koordinaten, Linien nach Richtung, darin die ursprungsnächste
   zuerst („Herkunft der Elemente“ nennt je Klasse das erste).
 
