@@ -5,11 +5,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
-import { kernErzeugende, kernOperationen } from '../js/kern.js';
+import { kernErzeugende, kernOperationen, kernPunktAufLage } from '../js/kern.js';
 import {
-  anwenden, art, bahn, elemente, gruppe, lage, liesOp, linieText, mod1, reduziert, stabilisator, translation, verknuepfen,
+  anwenden, art, bahn, elemente, gruppe, lage, linieText, mod1, punktAufLage, reduziert, stabilisator, translation, verknuepfen,
 } from '../js/symmetrie.js';
 import { abstandZurLage, artBisher, bahnBisher, elementeBisher, lageRegel, lagesymbolBisher, stabilisatorBisher } from './bisher.mjs';
+import { liesOp } from './hilfen.mjs';
 import { ita2006 } from './ita2006.mjs';
 
 /** @import { Op } from '../js/symmetrie.js' */
@@ -191,4 +192,13 @@ test('Bahn am Rand der Zelle wie bisher', () => {
   for (const [sym, p] of /** @type {[string, [number, number]][]} */ ([['p2mm', [1 - 1e-12, 0.3]], ['p2', [1e-12, 0]], ['p4mm', [0.5, 1 - 1e-11]], ['p6mm', [1 - 1e-12, 1 - 1e-12]], ['c2mm', [0.25, 1 - 1e-12]]])) {
     assert.deepEqual(runden(bahn(gruppe(sym), p)), runden(bahnBisher(gruppe(sym), p)), sym);
   }
+});
+
+test('Punkt auf einer Wyckoff-Lage: die ersten Koordinaten der ITA 2006 mit den Werten für x und y', () => {
+  for (const d of EBENENGRUPPEN) for (const w of ita2006(d.symbol).wyckoff) for (const p of /** @type {[number, number][]} */ ([[0.137, 0.291], [-1.25, 2.5], [0, 0]])) {
+    const soll = anwenden(liesOp(w.koord[0]), p);
+    kernPunktAufLage(d.symbol, w.b, p).forEach((v, i) => assert.ok(Math.abs(v - soll[i]) < 1e-12, `${d.symbol} ${w.b} (${p})`));
+  }
+  assert.throws(() => punktAufLage(gruppe('p2'), 'z', [0, 0]), /keine Wyckoff-Lage z in p2/);
+  assert.throws(() => kernPunktAufLage('p2', 'z', [0, 0]), /keine Wyckoff-Lage z in p2/);
 });

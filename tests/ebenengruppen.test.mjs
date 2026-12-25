@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import {
   gruppe, erzeugende, abschluss, gleichModGitter, punktgruppe, beschreibe, verknuepfen, translation,
-  liesOp, opText, elemente, stabilisator, lage, bahn, mod1, art, punktAufLage,
+  opText, elemente, stabilisator, lage, bahn, mod1, art, punktAufLage,
 } from '../js/symmetrie.js';
 import { lagesymbolBisher } from './bisher.mjs';
+import { liesOp } from './hilfen.mjs';
 import { ita2006 } from './ita2006.mjs';
 
 // Reproduzierbarer Zufall (LCG), damit Fehlschläge nachvollziehbar sind

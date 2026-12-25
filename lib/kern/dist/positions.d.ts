@@ -336,7 +336,7 @@ export declare function distancesOf(exact: boolean, data: Float64Array): readonl
  *
  * Guide: {@link https://manganite.github.io/symcrys/groups-with-translations.html#wyckoff-distances | Wyckoff distances}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#points-in-floating-point | Points in floating point}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#tolerances | Tolerances}.
  *
  * @example
  * ```ts

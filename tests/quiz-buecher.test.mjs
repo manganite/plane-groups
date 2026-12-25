@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KOORDINATEN, ELEMENTE_LAGE, elementOp, GLEIT_UNGENANNT, REIHENFOLGE, MUSTER, regelPunktgruppe } from '../js/quiz-gen.js';
-import { gruppe, elemente, art, liesOp, gleichModGitter, anwenden } from '../js/symmetrie.js';
+import { gruppe, elemente, art, gleichModGitter, anwenden } from '../js/symmetrie.js';
 import { OPERATIONEN, verknuepfe, gruppentafel } from '../js/punktoperationen.js';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { startzustand, hashAnwenden } from '../js/zustand.js';
+import { liesOp } from './hilfen.mjs';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Generator } from '../lib/common/js/quiz-core.js' */

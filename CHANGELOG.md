@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
+- **Rechenkern** auf symcrys v0.19.0: Der Punkt auf einer Wyckoff-Lage kommt aus symcrys statt aus dem zurückgelesenen Text ihrer Koordinaten (#198). An der App ändert sich nichts.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
 
 ## [1.8.2] - 2026-12-24

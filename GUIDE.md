@@ -210,7 +210,7 @@ crystallography-common#174). Anbindung in `js/kern.js`. Probleme und Ideen zu sy
 erfasst; was fehlt, wird keine Rechnung in der App.
 
 - Aus symcrys: Operationen, Zentrierung, Erzeugende, Art beliebiger Operationen, Symmetrieelemente, Bahnen,
-  Lagesymmetrie, Wyckoff-Lagen, Einrasten, Ecken der asymmetrischen Einheit.
+  Lagesymmetrie, Wyckoff-Lagen und Punkte auf ihnen, Einrasten, Ecken der asymmetrischen Einheit.
 - In der App: Darstellung und deutsche Texte, die Form `{ R, t }`, die Schreibweise „Symmetry operations“ der ITA
   (`beschreibe`), die Erzeugenden in der Reihenfolge der App (Zentrierung zuletzt), die Erklärung der asymmetrischen
   Einheit Teil für Teil (`js/asymmetrie.js`, Link `aet`), die Bestimmung der Gruppe eines Musters

@@ -7,7 +7,7 @@
 import { PlaneGroup, Rational, SymOp } from '../lib/kern/index.js';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
-/** @import { AffineOp, AffineOperationDescription, Setting } from '../lib/kern/index.js' */
+/** @import { AffineOp, AffineOperationDescription, Coordinates, Setting } from '../lib/kern/index.js' */
 /** @import { Op, Art } from './symmetrie.js' */
 /** @import { Wyckoff } from './ebenengruppen.js' */
 
@@ -113,6 +113,27 @@ export function kernWyckoffLagen(symbol) {
   return von(symbol).aufstellung.wyckoffPositions().map((w) => ({
     b: w.letter(), n: w.multiplicity(), sym: w.siteSymmetrySymbol(), koord: w.coordinates().map(String),
   }));
+}
+
+/** Erste Koordinaten jeder Wyckoff-Lage, je Symbol einmal gelesen. @type {Map<string, Map<string, Coordinates>>} */
+const koordinaten = new Map();
+
+/**
+ * Punkt auf einer Wyckoff-Lage: ihre ersten Koordinaten („x,x“, „1/4,y“) mit den Werten für x und y. Er kann auch auf
+ * einer spezielleren Lage liegen und ausserhalb von [0, 1)².
+ * @param {string} symbol @param {string} b Buchstabe einer Lage der Gruppe @param {Vec2} werte
+ * @returns {Vec2}
+ */
+export function kernPunktAufLage(symbol, b, werte) {
+  let lagen = koordinaten.get(symbol);
+  if (!lagen) {
+    lagen = new Map(von(symbol).aufstellung.wyckoffPositions().map((w) => [w.letter(), w.coordinates()[0]]));
+    koordinaten.set(symbol, lagen);
+  }
+  const c = lagen.get(b);
+  if (!c) throw new Error(`keine Wyckoff-Lage ${b} in ${symbol}`);
+  const [x, y] = c.substitute(werte);
+  return [x, y];
 }
 
 /**

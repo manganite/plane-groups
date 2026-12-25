@@ -2,7 +2,8 @@
 // im Quiz. Die Aussagen rechnet die App mit denselben Funktionen wie die Darstellung; ein Test prüft sie für jeden
 // Parameter (tests/ablauf.test.mjs). Die festen Experimente stehen in js/hilfetexte.js.
 import { EBENENGRUPPEN } from './ebenengruppen.js';
-import { gruppe, lage, bahn, liesOp, anwenden, mod1, elemente } from './symmetrie.js';
+import { kernPunktAufLage } from './kern.js';
+import { gruppe, lage, bahn, mod1, elemente } from './symmetrie.js';
 import { koordText } from './zustand.js';
 import { symbolHTML, lageHTML } from './text.js';
 
@@ -117,13 +118,11 @@ export function punktImInnern(id, b) {
   const da = PUNKTE.get(key);
   if (da !== undefined) return da;
   const g = gruppe(id);
-  const w = /** @type {{ b: string, koord: string[] }} */ (g.wyckoff.find((x) => x.b === b));
-  const o = liesOp(w.koord[0]);
   /** @type {{ p: Vec2, wert: number } | null} */
   let best = null;
   const gesehen = new Set();
   for (const q of WERTE) {
-    const p = /** @type {Vec2} */ (anwenden(o, /** @type {Vec2} */ (q)).map(mod1));
+    const p = /** @type {Vec2} */ (kernPunktAufLage(id, b, /** @type {Vec2} */ (q)).map(mod1));
     const k = p.map((c) => c.toFixed(6)).join();
     if (gesehen.has(k)) continue;
     gesehen.add(k);

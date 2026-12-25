@@ -15,7 +15,7 @@ export declare function writeCoordinates(w: Input, c: Coordinates): void;
  *
  * Guide: {@link https://manganite.github.io/symcrys/groups-with-translations.html#wyckoff-positions | Wyckoff positions}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#linear-forms | Linear forms}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#coordinates-with-letters | Coordinates with letters}.
  *
  * @example
  * ```ts
@@ -101,6 +101,32 @@ export declare class Coordinates {
      * ```
      */
     static parse(text: string): Coordinates;
+    /**
+     * The point for given values of the parameters, M·(x, y, z) + c: exact for an array of
+     * {@link Rational}, in floating point for an array of numbers.
+     *
+     * There is a value for each of x, y and z, in the plane for x and y, on a line for x; that of a
+     * parameter that does not occur plays no role, but is a number as the others. With some values,
+     * such as x = 0, the point can lie on a more special position than the coordinates say; this is
+     * not checked. The point is not reduced modulo the lattice.
+     *
+     * @throws TypeError where `values` is no array of numbers or of `Rational`s; a `RangeError` for
+     * values of another number; a {@link SymcrysError} of the kind `Overflow` where an exact
+     * coordinate does not fit, `NotFinite` for a value that is not finite, `OutOfRange` where a
+     * coordinate in floating point exceeds the range of a `number`, or is not zero and would round to
+     * zero.
+     * @example
+     * ```ts
+     * import { PlaneGroup, Rational } from 'symcrys';
+     *
+     * // The position 4c of p4gm, x,x+1/2.
+     * const c = PlaneGroup.of('p4gm').standardSetting().wyckoffPositions()[1]!.coordinates()[0]!;
+     * c.substitute([0.125, 0]); // => [0.125, 0.625]
+     * c.substitute([new Rational(1, 4), Rational.ZERO]).map(String); // => ['1/4', '3/4']
+     * ```
+     */
+    substitute(values: readonly Rational[]): readonly Rational[];
+    substitute(values: readonly number[]): readonly number[];
     /**
      * Reads the JSON form that {@link Coordinates.toJSON} writes, `{ linear, constant }`.
      *

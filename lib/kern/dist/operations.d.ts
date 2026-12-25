@@ -36,7 +36,7 @@ export declare function operationsArgument(value: unknown, name: string, operati
  *
  * Guide: {@link https://manganite.github.io/symcrys/operations.html#operations | Operations}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#text-form-of-operations | Text form of operations}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#operations | Operations}.
  *
  * @example
  * ```ts
@@ -53,7 +53,10 @@ export declare class SymOp<T = undefined, W extends readonly Rational[] | undefi
     /**
      * The operation made of its parts, where a part that is left out does not exist: without
      * `translation` it is a point operation, without the option `timeReversal` an operation of a
-     * group without time reversal.
+     * group without time reversal. Options of which TypeScript does not see that the time reversal may
+     * be absent, such as `flag ? { timeReversal: true } : {}` in the call, need the kind stated:
+     * `new SymOp<boolean | undefined>(linear, undefined, options)`, with a translation part
+     * `new SymOp<boolean | undefined, Rational[]>(linear, translation, options)`.
      *
      * @throws TypeError where an entry of `linear` is no integer, `translation` no array of
      * {@link Rational} or `timeReversal` no boolean; a `RangeError` for a matrix that is not square
@@ -70,21 +73,25 @@ export declare class SymOp<T = undefined, W extends readonly Rational[] | undefi
      * new SymOp([[1, 0], [0, -1]], undefined, { timeReversal: true }).toString(); // => 'x,-y [u,-v]'
      * ```
      */
-    constructor(linear: readonly (readonly number[])[], translation: W | undefined, options: {
+    constructor(linear: readonly (readonly number[])[], translation: W, options: {
         readonly timeReversal: T;
     } & ([T] extends [boolean | undefined] ? unknown : {
         readonly timeReversal: never;
     }));
-    constructor(linear: readonly (readonly number[])[], translation?: W, options?: {
+    constructor(linear: readonly (readonly number[])[] & ([undefined] extends [T] ? unknown : never) & ([undefined] extends [W] ? unknown : never));
+    constructor(linear: readonly (readonly number[])[] & ([undefined] extends [T] ? unknown : never), translation: W, options?: {
         readonly timeReversal?: undefined;
     });
-    constructor(linear: readonly (readonly number[])[], translation: W | undefined, options?: ({
+    constructor(linear: readonly (readonly number[])[] & ([undefined] extends [T] ? unknown : never), translation: W, options: (({
         readonly timeReversal: T;
     } | {
         readonly timeReversal?: T | undefined;
     }) & ([T] extends [boolean | undefined] ? unknown : {
         readonly timeReversal: never;
-    }));
+    })) | Extract<T, undefined>);
+    constructor(linear: readonly (readonly number[])[] & ([boolean | undefined] extends [T] ? unknown : never), translation: W, options: {
+        readonly timeReversal?: boolean | undefined;
+    } | undefined);
     /**
      * The operation of a linear part and a translation part in floating point, as other programs give
      * the operations of a space group.

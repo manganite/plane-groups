@@ -18,7 +18,7 @@ import type { OrbitEntry, SiteSymmetry } from './sites.js';
  *
  * Guide: {@link https://manganite.github.io/symcrys/own-groups.html#a-list-of-operations-and-its-lattice | A list of operations and its lattice}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-of-a-list-of-operations | Groups of a list of operations}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-given-by-their-operations | Groups given by their operations}.
  *
  * @example
  * ```ts
@@ -441,7 +441,7 @@ export declare class PointGroupMap {
  *
  * Guide: {@link https://manganite.github.io/symcrys/own-groups.html#the-plane-group-of-a-list | The plane group of a list}.
  *
- * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-of-a-list-of-operations | Groups of a list of operations}.
+ * Conventions: {@link https://manganite.github.io/symcrys/conventions.html#groups-given-by-their-operations | Groups given by their operations}.
  *
  * @example
  * ```ts
