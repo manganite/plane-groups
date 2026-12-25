@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
-import { gruppe, verknuepfen, beschreibe, erzeugende } from '../js/symmetrie.js';
+import { gruppe, verknuepfen, beschreibe, erzeugende, art } from '../js/symmetrie.js';
 import { herkunft, herleitung, herkunftVon, schrittVon, elementSchluessel, elementVonOp, vorbild } from '../js/herkunft.js';
 import { elementeImBereich, aufbauElemente, erklaerungsDaten, metrik, tafelA } from '../js/zeichnung.js';
 import { erklaerungHTML, regel, vektorText } from '../js/herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, GITTER_START } from '../js/zustand.js';
 import { translation } from '../js/symmetrie.js';
-import { da, liesOp } from './hilfen.mjs';
+import { da, gitterperiode, liesOp } from './hilfen.mjs';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Op } from '../js/symmetrie.js' */
@@ -262,4 +262,25 @@ test('Erzeugende in der Erklärung benannt; „Woher kommt B?“ nur, wenn B her
   const b = html('p4mm', 'g;1/2,0;1,1');
   assert.match(b, /Gittertranslation/);
   assert.match(b, /Woher kommt/, 'B = m x, x ist hergeleitet');
+});
+
+test('elementVonOp (Linien aus symcrys) gleich der früheren Rechnung über die Gitterperiode, für alle Operationen der Suche', () => {
+  let linien = 0, verschoben = 0;
+  for (const d of EBENENGRUPPEN) {
+    const g = gruppe(d.symbol);
+    for (const { op } of herkunft(g).knoten.values()) {
+      const el = elementVonOp(g, op); const a = art(op);
+      if (a.art !== 'spiegel' && a.art !== 'gleit') { assert.equal(el?.typ, a.art === 'dreh' ? 'dreh' : undefined); continue; }
+      const r = a.richtung; const per = gitterperiode(g, r);
+      const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.gleit[0] / r[0] : a.gleit[1] / r[1]) / per;
+      const spiegel = Math.abs(mu - Math.round(mu)) < 1e-7;
+      assert.ok(el && el.typ !== 'dreh');
+      assert.equal(el.typ, spiegel ? 'spiegel' : 'gleit', `${d.symbol}: ${beschreibe(op)}`);
+      assert.deepEqual(el.gleit, spiegel ? [0, 0] : [(r[0] * per) / 2 + 0, (r[1] * per) / 2 + 0], `${d.symbol}: ${beschreibe(op)}`);
+      assert.deepEqual(el.gleitRoh, a.gleit);
+      linien++;
+      if (spiegel && a.art === 'gleit') verschoben++;
+    }
+  }
+  assert.ok(linien > 3000 && verschoben > 500, `${linien} Linien, ${verschoben} Gleitspiegelungen auf Spiegellinien`);
 });

@@ -274,18 +274,6 @@ export function beschreibe(op) {
 // Symmetrieelemente in der Elementarzelle
 // ---------------------------------------------------------------------------------------------
 
-/** Kürzeste Gittertranslation (mit Zentrierung) entlang der ganzzahligen Richtung d. @param {Gruppe} g @param {Vec2} d */
-export function gitterperiode(g, d) {
-  let best = 1;
-  for (const z of g.zentr) {
-    for (const lam of [z[0] / (d[0] || Infinity), z[1] / (d[1] || Infinity)]) {
-      if (!Number.isFinite(lam) || lam <= EPS || lam >= 1 - EPS) continue;
-      if (nahe(z[0], lam * d[0]) && nahe(z[1], lam * d[1])) best = Math.min(best, lam);
-    }
-  }
-  return best;
-}
-
 /**
  * Schnitt der Geraden p + s·d mit dem Rechteck [0, 1]² (Liang–Barsky); null, wenn keiner.
  * @param {Vec2} punkt

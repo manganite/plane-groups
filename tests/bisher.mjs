@@ -6,8 +6,8 @@
 // Dazu die Regel des Einrastens (lageRegel), unabhängig von symcrys aus der Abschrift der ITA 2006 gerechnet.
 
 import { SYMMETRIERICHTUNGEN } from '../js/ebenengruppen.js';
-import { anwenden, clipLinie, gitterperiode, mod1 } from '../js/symmetrie.js';
-import { liesOp } from './hilfen.mjs';
+import { anwenden, clipLinie, mod1 } from '../js/symmetrie.js';
+import { gitterperiode, liesOp } from './hilfen.mjs';
 
 /** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
 /** @import { Gruppe, Op, Art, Drehpunkt, Linie } from '../js/symmetrie.js' */
