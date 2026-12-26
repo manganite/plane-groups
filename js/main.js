@@ -377,9 +377,9 @@ function legende(f) {
 
 /** Ursprung als HTML: Text aus URSPRUNG (die Symbole m und g nach einem Leerzeichen kursiv, nicht das g in „beliebig“) oder Lage. @param {string} u */
 const ursprungHTML = (u) => (URSPRUNG[u] ? URSPRUNG[u].replace(/ ([mg])\b/g, ' <i>$1</i>') : `auf ${lageHTML(u)}`);
-/** Bedingungen der asymmetrischen Einheit als Knöpfe: Tafel A zeigt, wo sie erfüllt sind. @param {Ebenengruppe} d */
-function aeBedingungen(d) {
-  const teile = d.ae.text.split(';').map((t) => t.trim());
+/** Bedingungen der asymmetrischen Einheit als Knöpfe: Tafel A zeigt, wo sie erfüllt sind. @param {Gruppe} g */
+function aeBedingungen(g) {
+  const teile = g.aeBedingungen.map((b) => b.text);
   const wahl = z.aeTeile ?? [];
   const knoepfe = teile.map((t, i) => `<button type="button" class="aeteil" data-aeteil="${i}" aria-pressed="${wahl.includes(i)}" data-tip="Zeigen, wo diese Bedingung erfüllt ist.">${aeHTML(t)}</button>`).join('<span class="sep">;</span> ');
   const hinweis = !wahl.length
@@ -389,8 +389,8 @@ function aeBedingungen(d) {
       : `Schattiert: wo ${wahl.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${wahl.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`;
   return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
 }
-/** @param {string} t */
-const aeHTML = (t) => t.replace(/([xy])/g, '<i>$1</i>').replace(/(\d+)\/(\d+)/g, (m) => /** @type {Record<string, string>} */ ({ '1/2': '½', '1/4': '¼', '1/3': '⅓', '2/3': '⅔' })[m] ?? m);
+/** Bedingung als HTML: Variablen kursiv, Bruchzeichen, Minuszeichen. @param {string} t */
+const aeHTML = (t) => t.replace(/-/g, '−').replace(/([xy])/g, '<i>$1</i>').replace(/(\d+)\/(\d+)/g, (m) => /** @type {Record<string, string>} */ ({ '1/2': '½', '1/4': '¼', '1/3': '⅓', '2/3': '⅔' })[m] ?? m);
 
 /** Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht. */
 function fokusMerken() {
@@ -466,7 +466,7 @@ function kenndaten() {
       <div><dt><a class="skript-term" href="skript.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_HINWEIS}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordnung}</dd></div>
       <div><dt>Ursprung</dt><dd>${ursprungHTML(d.ursprung)}</dd></div>
-      <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeBedingungen(d)}</dd></div>
+      <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeBedingungen(g)}</dd></div>
     </dl>
     <div><h3>Symmetrieoperationen</h3>${opsTab}
         <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p></div>

@@ -118,12 +118,11 @@ test('Ausgangsobjekt: Ring folgt dem Objekt auch in der zweiten Zelle (Review PR
 });
 
 test('Asymmetrische Einheit: alle Bedingungen zusammen ergeben genau die Fläche der ITA (alle 17 Gruppen)', async () => {
-  const { bedingungen, bereich, flaeche } = await import('../js/asymmetrie.js');
+  const { bereich, flaeche } = await import('../js/asymmetrie.js');
   const { EBENENGRUPPEN } = await import('../js/ebenengruppen.js');
   const { gruppe } = await import('../js/symmetrie.js');
   for (const d of EBENENGRUPPEN) {
-    const b = bedingungen(d.ae.text);
-    assert.equal(b.length, d.ae.text.split(';').length, d.symbol);
+    const b = gruppe(d.symbol).aeBedingungen;
     const poly = bereich(b.flatMap((x) => x.halbebenen));
     // Fläche = Zellfläche / Zahl der Operationen je Zelle, und gleich der Fläche der Ecken
     assert.ok(Math.abs(flaeche(poly) - 1 / gruppe(d.symbol).ordnung) < 1e-9, `${d.symbol}: ${flaeche(poly)}`);
@@ -133,7 +132,6 @@ test('Asymmetrische Einheit: alle Bedingungen zusammen ergeben genau die Fläche
     // jede einzelne Bedingung lässt mehr zu als alle zusammen (sonst wäre sie allein schon die Einheit)
     if (b.length > 1) for (const x of b) assert.ok(flaeche(bereich(x.halbebenen, [-1, -1, 2, 2])) > flaeche(poly) + 1e-9, `${d.symbol}: ${x.text}`);
   }
-  assert.deepEqual(bedingungen('y ≤ min(1 − x, (1 + x)/2)')[0].halbebenen, [[-1, -1, 1], [0.5, -1, 0.5]]);
 });
 
 test('Asymmetrische Einheit: gewählte Bedingungen in Tafel A und in der Link-Adresse', async () => {

@@ -8,12 +8,13 @@
 
 import { ebenengruppe } from './ebenengruppen.js';
 import {
-  kernArt, kernAsymmetrischeEinheit, kernBahn, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie, kernOperationen,
-  kernPunktAufLage, kernWyckoffLagen,
+  kernArt, kernAsymmetrischeEinheit, kernBahn, kernBedingungen, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie,
+  kernOperationen, kernPunktAufLage, kernSymbol, kernWyckoffLagen,
 } from './kern.js';
 
 /** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
 /** @import { Ebenengruppe, Wyckoff } from './ebenengruppen.js' */
+/** @import { Bedingung } from './asymmetrie.js' */
 /** Operation x' = R·x + t (Bruchkoordinaten). @typedef {{ R: Mat2, t: Vec2 }} Op */
 /**
  * Art einer Operation (art()).
@@ -24,8 +25,8 @@ import {
  */
 /**
  * Ebenengruppe als Rechenobjekt (gruppe()).
- * @typedef {{ daten: Ebenengruppe, ops: Op[], zentr: Vec2[], alle: Op[], ordnung: number, ae: Vec2[], wyckoff: Wyckoff[],
- *   opsText: string[], zentrText: string[] | null, erzeugendeNr: number[] }} Gruppe
+ * @typedef {{ daten: Ebenengruppe, ops: Op[], zentr: Vec2[], alle: Op[], ordnung: number, ae: Vec2[], aeBedingungen: Bedingung[],
+ *   wyckoff: Wyckoff[], opsText: string[], zentrText: string[] | null, erzeugendeNr: number[] }} Gruppe
  */
 /** Drehpunkt in der Zelle mit der höchsten Zähligkeit an diesem Punkt. @typedef {{ punkt: Vec2, n: number }} Drehpunkt */
 /**
@@ -176,6 +177,7 @@ const cache = new Map();
  *   zentr      Zentrierungstranslationen (immer mit [0, 0])
  *   alle       alle Nebenklassen nach den ganzzahligen Translationen: ops × zentr, t in [0, 1)
  *   ae         Ecken der asymmetrischen Einheit (Gegenuhrzeigersinn, ab der untersten)
+ *   aeBedingungen  ihre Bedingungen in der Reihenfolge der ITA; Link und Speicher nennen sie nach ihrer Nummer
  *   wyckoff    Wyckoff-Lagen in der Reihenfolge der ITA; wyckoff[0].koord sind die Koordinaten zu ops
  *   opsText    ITA „Symmetry operations“ zu ops; zentrText bei c-Gruppen für den (½, ½)+ Satz, sonst null
  *   erzeugendeNr  Nummern (ab 1) der Erzeugenden in ops, ohne die Gittertranslationen
@@ -189,6 +191,7 @@ export function gruppe(id) {
   const { ops, alle, zentr } = kernOperationen(daten.symbol);
   const g = {
     daten, ops, zentr, alle, ordnung: alle.length, ae: kernAsymmetrischeEinheit(daten.symbol),
+    aeBedingungen: kernBedingungen(daten.symbol),
     wyckoff: kernWyckoffLagen(daten.symbol),
     opsText: ops.map(beschreibe),
     zentrText: zentr.length > 1 ? ops.map((op) => beschreibe(verknuepfen(translation(zentr[1]), op))) : null,
@@ -256,19 +259,8 @@ export function linieText(punkt, richtung) {
   return `${affinText(d0, p0)},${affinText(d1, 0)}`;
 }
 
-/** Operation wie in ITA „Symmetry operations“: „2 0,0“, „4+ 0,0“, „m 1/4,y“, „a x,0“, „g(1/2,1/2) x,x“. @param {Op} op */
-export function beschreibe(op) {
-  const a = art(op);
-  if (a.art === '1') return '1';
-  if (a.art === 't') return `t(${bruch(a.t[0])},${bruch(a.t[1])})`;
-  if (a.art === 'dreh') return `${a.n}${a.sinn} ${bruch(a.punkt[0])},${bruch(a.punkt[1])}`;
-  const ort = linieText(a.punkt, a.richtung);
-  if (a.art === 'spiegel') return `m ${ort}`;
-  const [w0, w1] = a.gleit;
-  if (nahe(w1, 0) && nahe(Math.abs(w0), 1 / 2)) return `a ${ort}`;
-  if (nahe(w0, 0) && nahe(Math.abs(w1), 1 / 2)) return `b ${ort}`;
-  return `g(${bruch(w0)},${bruch(w1)}) ${ort}`;
-}
+/** Operation wie in ITA „Symmetry operations“ (aus symcrys): „2 0,0“, „4+ 0,0“, „m 1/4,y“, „a x,0“, „g(1/2,1/2) x,x“. @param {Op} op */
+export const beschreibe = (op) => kernSymbol(op);
 
 // ---------------------------------------------------------------------------------------------
 // Symmetrieelemente in der Elementarzelle

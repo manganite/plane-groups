@@ -9,6 +9,7 @@ import { PlaneGroup, Rational, SymOp } from '../lib/kern/index.js';
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { AffineOp, AffineOperationDescription, Coordinates, Setting } from '../lib/kern/index.js' */
 /** @import { Op, Art } from './symmetrie.js' */
+/** @import { Bedingung } from './asymmetrie.js' */
 /** @import { Wyckoff } from './ebenengruppen.js' */
 
 /** @type {Map<string, { gruppe: PlaneGroup, aufstellung: Setting<PlaneGroup> }>} */
@@ -146,13 +147,24 @@ function alsBruch(v) {
   return new Rational(z, 12);
 }
 
+/** Beschreibung einer beliebigen Operation der Ebene in symcrys. @param {Op} op */
+const beschreibung = (op) => /** @type {AffineOperationDescription} */ (new SymOp(op.R, [alsBruch(op.t[0]), alsBruch(op.t[1])]).describe());
+
+/**
+ * Symbol einer beliebigen Operation der Ebene, wie die ITA es unter „Symmetry operations“ druckt: „2 0,0“, „4+ 0,0“,
+ * „m 1/4,y“, „a x,0“, „g(1/2,1/2) x,x“, „t(1/2,1/2)“. a und b stehen für genau die Hälfte des Basisvektors, jede andere
+ * Gleitkomponente steht in Klammern („g(-1/2,0) x,0“).
+ * @param {Op} op
+ */
+export const kernSymbol = (op) => beschreibung(op).symbol();
+
 /**
  * Art einer beliebigen Operation der Ebene aus ihrer Beschreibung in symcrys (ITA Abschn. 11.1.2).
  * @param {Op} op
  * @returns {Art}
  */
 export function kernArt(op) {
-  const d = /** @type {AffineOperationDescription} */ (new SymOp(op.R, [alsBruch(op.t[0]), alsBruch(op.t[1])]).describe());
+  const d = beschreibung(op);
   const punkt = () => alsVektor(/** @type {NonNullable<typeof d.location>} */ (d.location).constant);
   switch (d.kind) {
     case 'Identity': return { art: '1' };
@@ -239,4 +251,17 @@ export function kernElemente(symbol) {
  */
 export function kernAsymmetrischeEinheit(symbol) {
   return von(symbol).aufstellung.asymmetricUnit().vertices().map(alsVektor);
+}
+
+/**
+ * Bedingungen der asymmetrischen Einheit in der Reihenfolge der ITA, jede mit ihrem Text („0 ≤ x ≤ 1/2“,
+ * „y ≤ min(1 - x, 2x)“) und ihren Halbebenen: aus a·x + b·y ≤ c wird -a·x - b·y + c ≥ 0.
+ * @param {string} symbol
+ * @returns {Bedingung[]}
+ */
+export function kernBedingungen(symbol) {
+  return von(symbol).aufstellung.asymmetricUnit().conditions().map((k) => ({
+    text: String(k),
+    halbebenen: k.inequalities().map(({ coefficients: [a, b], bound }) => [0 - a, 0 - b, bound]),
+  }));
 }

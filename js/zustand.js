@@ -295,7 +295,7 @@ export function zustandPruefen(z) {
   }
   z.objGroesse = begrenzt(z.objGroesse, OBJ_BEREICH) ?? s.objGroesse;
   // Bedingungen der asymmetrischen Einheit: Nummern der Gruppe, ohne Doppelte, aufsteigend
-  const zahlTeile = /** @type {import('./ebenengruppen.js').Ebenengruppe} */ (EBENENGRUPPEN.find((d) => d.symbol === z.gruppe)).ae.text.split(';').length;
+  const zahlTeile = gruppe(z.gruppe).aeBedingungen.length;
   z.aeTeile = Array.isArray(z.aeTeile) ? [...new Set(z.aeTeile.filter((i) => Number.isInteger(i) && i >= 0 && i < zahlTeile))].sort((x, y) => x - y) : [];
   z.gitter = gitterPruefen(z.gitter);
   z.struktur = pruefeStruktur(z.struktur) ?? strukturStart();
@@ -647,7 +647,7 @@ function hashLesen(z, hash) {
   // Bedingungen der asymmetrischen Einheit: höchstens so viele, wie die Gruppe hat
   const aet = q.get('aet');
   if (aet && /^\d(,\d)*$/.test(aet)) {
-    const zahlTeile = /** @type {import('./ebenengruppen.js').Ebenengruppe} */ (EBENENGRUPPEN.find((d) => d.symbol === z.gruppe)).ae.text.split(';').length;
+    const zahlTeile = gruppe(z.gruppe).aeBedingungen.length;
     z.aeTeile = [...new Set(aet.split(',').map(Number))].filter((i) => i < zahlTeile).sort((a, b) => a - b);
   }
   const sys = systemVon(z.gruppe);

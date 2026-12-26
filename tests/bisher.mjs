@@ -1,17 +1,18 @@
 // Die frühere Rechnung der App (bis zur Umstellung auf symcrys, js/symmetrie.js): Art der Operationen,
-// Symmetrieelemente, Lagesymmetrie und Bahnen. Sie bleibt als unabhängige Gegenprobe zu symcrys in den Tests
+// Symmetrieelemente, Lagesymmetrie, Bahnen, Schreibweise der Operationen und Bedingungen der asymmetrischen Einheit. Sie bleibt als unabhängige Gegenprobe zu symcrys in den Tests
 // (GUIDE.md, „Rechenkern symcrys“); die App selbst nutzt sie nicht mehr. Sie läuft über `g.alle`, das inzwischen aus
 // symcrys kommt; dass es gleich der Abschrift der ITA 2006 ist, prüft der erste Test in tests/kern.test.mjs.
 //
 // Dazu die Regel des Einrastens (lageRegel), unabhängig von symcrys aus der Abschrift der ITA 2006 gerechnet.
 
 import { SYMMETRIERICHTUNGEN } from '../js/ebenengruppen.js';
-import { anwenden, clipLinie, mod1 } from '../js/symmetrie.js';
+import { anwenden, bruch, clipLinie, linieText, mod1 } from '../js/symmetrie.js';
 import { gitterperiode, liesOp } from './hilfen.mjs';
 
 /** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
 /** @import { Gruppe, Op, Art, Drehpunkt, Linie } from '../js/symmetrie.js' */
 /** @import { Abschrift } from './ita2006.mjs' */
+/** @import { Bedingung, Linear } from '../js/asymmetrie.js' */
 
 const TOL_EXAKT = 1e-9;
 /** @param {Mat2} A @param {Vec2} v @returns {Vec2} */
@@ -220,4 +221,89 @@ export function bahnBisher(g, p, tol = TOL_EXAKT) {
     if (!out.some((r) => abstandModGitter(r, q) < tol)) out.push(q);
   }
   return out;
+}
+
+/** Operation wie in ITA „Symmetry operations“, frühere Rechnung von beschreibe(): „2 0,0“, „4+ 0,0“, „m 1/4,y“, „a x,0“, „g(1/2,1/2) x,x“. @param {Op} op */
+export function beschreibeBisher(op) {
+  const a = artBisher(op);
+  if (a.art === '1') return '1';
+  if (a.art === 't') return `t(${bruch(a.t[0])},${bruch(a.t[1])})`;
+  if (a.art === 'dreh') return `${a.n}${a.sinn} ${bruch(a.punkt[0])},${bruch(a.punkt[1])}`;
+  const ort = linieText(a.punkt, a.richtung);
+  if (a.art === 'spiegel') return `m ${ort}`;
+  const [w0, w1] = a.gleit;
+  if (nahe(w1, 0) && nahe(Math.abs(w0), 1 / 2)) return `a ${ort}`;
+  if (nahe(w0, 0) && nahe(Math.abs(w1), 1 / 2)) return `b ${ort}`;
+  return `g(${bruch(w0)},${bruch(w1)}) ${ort}`;
+}
+
+/** Lineare Ausdrücke in x und y lesen: „1/2 − x“, „(1 + y)/2“, „2y“, „x/2“ → [cx, cy, c0]. @param {string} text @returns {Linear} */
+function linear(text) {
+  const t = text.replace(/−/g, '-').replace(/\s+/g, '');
+  let i = 0;
+  /** @type {(a: Linear, b: Linear, k?: number) => Linear} */
+  const plus = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  /** @type {(a: Linear, k: number) => Linear} */
+  const mal = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const zahl = () => {
+    const m = /^\d+(\.\d+)?/.exec(t.slice(i));
+    if (!m) throw new Error(`Zahl erwartet in „${text}“`);
+    i += m[0].length; return Number(m[0]);
+  };
+  /** @returns {Linear} */
+  const faktor = () => {
+    if (t[i] === '(') { i++; const e = summe(); if (t[i++] !== ')') throw new Error(`„)“ fehlt in „${text}“`); return e; }
+    if (t[i] === 'x') { i++; return [1, 0, 0]; }
+    if (t[i] === 'y') { i++; return [0, 1, 0]; }
+    const k = zahl();
+    if (t[i] === 'x' || t[i] === 'y' || t[i] === '(') return mal(faktor(), k); // 2y, 2(…)
+    return [0, 0, k];
+  };
+  const produkt = () => {
+    let e = faktor();
+    while (t[i] === '/') { i++; e = mal(e, 1 / zahl()); }
+    return e;
+  };
+  /** @returns {Linear} */
+  function summe() {
+    let vz = 1;
+    if (t[i] === '-') { vz = -1; i++; } else if (t[i] === '+') i++;
+    let e = mal(produkt(), vz);
+    while (t[i] === '+' || t[i] === '-') { const k = t[i++] === '+' ? 1 : -1; e = plus(e, produkt(), k); }
+    return e;
+  }
+  const e = summe();
+  if (i !== t.length) throw new Error(`Unerwartet „${t.slice(i)}“ in „${text}“`);
+  return e;
+}
+
+/** Seite einer Ungleichung: ein Ausdruck oder min(a, b) als Liste von Ausdrücken. @param {string} text */
+function seite(text) {
+  const m = /^\s*min\((.*)\)\s*$/.exec(text);
+  if (!m) return [linear(text)];
+  // Komma auf oberster Klammerebene trennt die Argumente
+  let tiefe = 0; let k = -1;
+  for (let j = 0; j < m[1].length; j++) {
+    if (m[1][j] === '(') tiefe++; else if (m[1][j] === ')') tiefe--; else if (m[1][j] === ',' && tiefe === 0) k = j;
+  }
+  return [linear(m[1].slice(0, k)), linear(m[1].slice(k + 1))];
+}
+
+/**
+ * Bedingungen der asymmetrischen Einheit, frühere Rechnung aus dem Text der ITA: je Teil zwischen „;“ der Text und die Halbebenen
+ * [cx, cy, c0] mit cx·x + cy·y + c0 ≥ 0. „L ≤ M ≤ R“ ergibt zwei, „y ≤ min(a, b)“ zwei Halbebenen.
+ * @param {string} text
+ * @returns {Bedingung[]}
+ */
+export function bedingungenBisher(text) {
+  return text.split(';').map((s) => s.trim()).filter(Boolean).map((teil) => {
+    const glieder = teil.split('≤');
+    /** @type {Linear[]} */
+    const halbebenen = [];
+    for (let j = 0; j + 1 < glieder.length; j++) {
+      const [l] = seite(glieder[j]);
+      for (const r of seite(glieder[j + 1])) halbebenen.push([r[0] - l[0], r[1] - l[1], r[2] - l[2]]);
+    }
+    return { text: teil, halbebenen };
+  });
 }

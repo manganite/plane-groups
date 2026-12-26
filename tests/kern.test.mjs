@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { kernErzeugende, kernOperationen, kernPunktAufLage } from '../js/kern.js';
 import {
-  anwenden, art, bahn, elemente, gruppe, lage, linieText, mod1, punktAufLage, reduziert, stabilisator, translation, verknuepfen,
+  anwenden, art, bahn, beschreibe, elemente, gruppe, lage, linieText, mod1, punktAufLage, reduziert, stabilisator, translation, verknuepfen,
 } from '../js/symmetrie.js';
-import { abstandZurLage, artBisher, bahnBisher, elementeBisher, lageRegel, lagesymbolBisher, stabilisatorBisher } from './bisher.mjs';
+import { abstandZurLage, artBisher, bahnBisher, bedingungenBisher, beschreibeBisher, elementeBisher, lageRegel, lagesymbolBisher, stabilisatorBisher } from './bisher.mjs';
 import { liesOp } from './hilfen.mjs';
 import { ita2006 } from './ita2006.mjs';
 
@@ -74,6 +74,18 @@ for (const d of EBENENGRUPPEN) {
   });
 }
 
+// Ihre Bedingungen: Text, Zahl und Reihenfolge (Link und Speicher nennen sie nach ihrer Nummer) wie in der Abschrift der
+// ITA 2006, die Halbebenen wie die der früheren Rechnung aus diesem Text (bis auf einen positiven Faktor).
+for (const d of EBENENGRUPPEN) {
+  test(`${d.symbol}: Bedingungen der asymmetrischen Einheit aus symcrys wie in der Abschrift`, () => {
+    const { aeBedingungen } = gruppe(d.symbol);
+    const { aeText } = ita2006(d.symbol);
+    assert.equal(aeBedingungen.map((b) => b.text).join('; ').replace(/-/g, '−'), aeText);
+    const normiert = (/** @type {import('../js/asymmetrie.js').Bedingung} */ b) => b.halbebenen.map((h) => zahlen(h.map((v) => v / Math.hypot(h[0], h[1]))));
+    assert.deepEqual(aeBedingungen.map(normiert), bedingungenBisher(aeText).map(normiert));
+  });
+}
+
 // Wyckoff-Lagen (Buchstaben, Zähligkeit, Symbol, Koordinaten in Schreibweise und Reihenfolge), Texte der Operationen
 // und Erzeugende, wie die App sie zeigt, gegen die Abschrift der ITA 2006.
 for (const d of EBENENGRUPPEN) {
@@ -104,6 +116,18 @@ for (const d of EBENENGRUPPEN) {
     for (const op of g.alle) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const o = { R: op.R, t: /** @type {[number, number]} */ ([op.t[0] + i, op.t[1] + j]) };
       assert.deepEqual(vergleichbar(art(o)), vergleichbar(artBisher(o)), `${d.symbol} ${JSON.stringify(o)}`);
+    }
+  });
+
+  test(`${d.symbol}: Schreibweise der Operationen und ihrer Kopien aus symcrys wie bisher`, () => {
+    const g = gruppe(d.symbol);
+    for (const op of g.alle) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+      const o = { R: op.R, t: /** @type {[number, number]} */ ([op.t[0] + i, op.t[1] + j]) };
+      const a = art(o);
+      // a und b stehen in symcrys nur für +½; die frühere Rechnung schrieb sie auch für −½
+      const minus = a.art === 'gleit' && a.gleit.some((v) => v === -0.5) && a.gleit.some((v) => v === 0);
+      const bisher = beschreibeBisher(o);
+      assert.equal(beschreibe(o), minus ? bisher.replace(/^a /, 'g(-1/2,0) ').replace(/^b /, 'g(0,-1/2) ') : bisher);
     }
   });
 
