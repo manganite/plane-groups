@@ -670,21 +670,37 @@ const FOKUS_WEITER = {
   'zoom-b-ein': ['zoom-b-aus'], 'zoom-b-aus': ['zoom-b-ein'], 'zoom-b-passen': ['zoom-b-ein'],
   'erkl-vor': ['erkl-zurueck', 'erkl-schliessen'], 'erkl-zurueck': ['erkl-vor', 'erkl-schliessen'],
   's-entfernen': ['rueckgaengig'], 'motive-loeschen': ['rueckgaengig'], 'striche-loeschen': ['rueckgaengig'],
-  rueckgaengig: ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
+  rueckgaengig: ['s-werkzeug-verschieben'], 's-werkzeug-radieren': ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
+  // eine Erklärung, die ruht, bleibt nur frei, solange sie gewählt ist
+  'erkl-schritt': ['erkl-aufbau', 'erkl-herkunft', 'zoom-a-ein'], 'erkl-aufbau': ['erkl-schritt', 'erkl-herkunft', 'zoom-a-ein'],
+  'erkl-herkunft': ['erkl-schritt', 'erkl-aufbau', 'zoom-a-ein'],
 };
+
+/** Eingabetaste gedrückt; ihre Wiederholung übergehen, bis sie losgelassen ist (sonst löst sie gleich das neue Ziel aus). */
+let enterUnten = false; let enterUebergehen = false;
+const enterLos = () => { enterUnten = false; enterUebergehen = false; };
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (!e.repeat) enterLos();
+  enterUnten = true;
+  if (enterUebergehen) e.preventDefault();
+}, true);
+document.addEventListener('keyup', (e) => { if (e.key === 'Enter') enterLos(); }, true);
+window.addEventListener('blur', enterLos);
+
+/** Fokus auf das erste freie, sichtbare Element der Liste. @param {string[]} ids */
+function fokusAuf(ids) {
+  const ziel = ids.map((id) => $(id)).find((e) => !e.matches(':disabled') && e.getClientRects().length > 0);
+  if (!ziel) return;
+  ziel.focus({ preventScroll: true });
+  enterUebergehen = enterUnten;
+}
 
 /** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. @param {() => void} f */
 function mitFokus(f) {
   const a = document.activeElement;
   f();
-  if (!(a instanceof HTMLButtonElement) || !a.disabled) return;
-  const ziel = (FOKUS_WEITER[a.id] ?? []).map((id) => $(id)).find((e) => !e.matches(':disabled') && e.getClientRects().length > 0);
-  if (!ziel) return;
-  ziel.focus({ preventScroll: true });
-  // eine gehaltene Eingabetaste löst sonst gleich den nächsten Knopf aus
-  const halt = (/** @type {KeyboardEvent} */ e) => { if (e.repeat) e.preventDefault(); };
-  ziel.addEventListener('keydown', halt);
-  document.addEventListener('keyup', () => ziel.removeEventListener('keydown', halt), { once: true, capture: true });
+  if (a instanceof HTMLButtonElement && a.disabled) fokusAuf(FOKUS_WEITER[a.id] ?? []);
 }
 
 let geplant = false;
@@ -805,7 +821,7 @@ function init() {
   // ×: die Leiste verschwindet, der Fokus geht an die Auswahl der eben geschlossenen Erklärung
   $('erkl-schliessen').addEventListener('click', () => {
     const war = z.herkunft ? 'erkl-herkunft' : z.schritt > 0 ? 'erkl-schritt' : 'erkl-aufbau';
-    erklaerungenAus(); aktualisieren(); knopf(war).focus();
+    erklaerungenAus(); aktualisieren(); fokusAuf([war, ...FOKUS_WEITER[war]]);
   });
   zeigerEinrichten();
   zoom = zoomEinrichten({ z, ansichtA: () => (z.modus === 'eg' ? ansichtA : sUI.ansichtA()), ruht: zoomRuht, aktualisieren, svgPunkt });
