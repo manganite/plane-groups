@@ -660,12 +660,55 @@ function zeigerEinrichten() {
 }
 
 // ------------------------------------------------------------------ Ablauf
+/**
+ * Knöpfe, die sich mit ihrer eigenen Handlung sperren können, und wohin der Fokus dann geht: auf den ersten freien,
+ * sichtbaren der Liste (Leitfaden Abschn. 5.4). Ausdrücklich gewählt, damit nie „alles löschen“ den Fokus erbt.
+ * @type {Record<string, string[]>}
+ */
+const FOKUS_WEITER = {
+  'zoom-a-ein': ['zoom-a-aus'], 'zoom-a-aus': ['zoom-a-ein'], 'zoom-a-passen': ['zoom-a-ein'],
+  'zoom-b-ein': ['zoom-b-aus'], 'zoom-b-aus': ['zoom-b-ein'], 'zoom-b-passen': ['zoom-b-ein'],
+  'erkl-vor': ['erkl-zurueck', 'erkl-schliessen'], 'erkl-zurueck': ['erkl-vor', 'erkl-schliessen'],
+  's-entfernen': ['rueckgaengig'], 'motive-loeschen': ['rueckgaengig'], 'striche-loeschen': ['rueckgaengig'],
+  rueckgaengig: ['s-werkzeug-verschieben'], 's-werkzeug-radieren': ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
+  // eine Erklärung, die ruht, bleibt nur frei, solange sie gewählt ist; die Zeichnung selbst ist immer frei
+  'erkl-schritt': ['erkl-aufbau', 'erkl-herkunft', 'zoom-a-ein', 'bild-a'], 'erkl-aufbau': ['erkl-schritt', 'erkl-herkunft', 'zoom-a-ein', 'bild-a'],
+  'erkl-herkunft': ['erkl-schritt', 'erkl-aufbau', 'zoom-a-ein', 'bild-a'],
+};
+
+/** Eingabetaste gedrückt; ihre Wiederholung übergehen, bis sie losgelassen ist (sonst löst sie gleich das neue Ziel aus). */
+let enterUnten = false; let enterUebergehen = false;
+const enterLos = () => { enterUnten = false; enterUebergehen = false; };
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (!e.repeat) enterLos();
+  enterUnten = true;
+  if (enterUebergehen) e.preventDefault();
+}, true);
+document.addEventListener('keyup', (e) => { if (e.key === 'Enter') enterLos(); }, true);
+window.addEventListener('blur', enterLos);
+
+/** Fokus auf das erste freie, sichtbare Element der Liste. @param {string[]} ids */
+function fokusAuf(ids) {
+  // getElementById statt $(): #bild-a ist ein SVG
+  const ziel = ids.map((id) => document.getElementById(id)).find((e) => e && !e.matches(':disabled') && e.getClientRects().length > 0);
+  if (!ziel) return;
+  ziel.focus({ preventScroll: true });
+  enterUebergehen = enterUnten;
+}
+
+/** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. @param {() => void} f */
+function mitFokus(f) {
+  const a = document.activeElement;
+  f();
+  if (a instanceof HTMLButtonElement && a.disabled) fokusAuf(FOKUS_WEITER[a.id] ?? []);
+}
+
 let geplant = false;
 /** Erste Schritte des aktiven Modus zeigen, wenn er neu ist (gesetzt in init). */
 let introAbgleichen = () => {};
 function aktualisieren() {
-  bedienungAbgleichen();
-  sUI.abgleichen();
+  mitFokus(() => { bedienungAbgleichen(); sUI.abgleichen(); });
   introAbgleichen();
   if (geplant) return;
   geplant = true;
@@ -779,7 +822,7 @@ function init() {
   // ×: die Leiste verschwindet, der Fokus geht an die Auswahl der eben geschlossenen Erklärung
   $('erkl-schliessen').addEventListener('click', () => {
     const war = z.herkunft ? 'erkl-herkunft' : z.schritt > 0 ? 'erkl-schritt' : 'erkl-aufbau';
-    erklaerungenAus(); aktualisieren(); knopf(war).focus();
+    erklaerungenAus(); aktualisieren(); fokusAuf([war, ...FOKUS_WEITER[war]]);
   });
   zeigerEinrichten();
   zoom = zoomEinrichten({ z, ansichtA: () => (z.modus === 'eg' ? ansichtA : sUI.ansichtA()), ruht: zoomRuht, aktualisieren, svgPunkt });

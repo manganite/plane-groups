@@ -15,6 +15,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Behoben
 
 - **Herkunft der Elemente:** Negative Anteile von Translationen, Gleitkomponenten und Drehpunkten stehen in Klammern mit Minus- und Bruchzeichen, *t*(½, −½) statt *t*(½, -1/2) (#202).
+- **Tastatur und Screenreader:** Sperrt sich ein Knopf mit seiner eigenen Handlung, geht der Fokus auf einen passenden freien Knopf statt verloren (crystallography-common#156): beim Zoom an der Grenze auf den anderen Zoomknopf, nach dem Einpassen auf +, bei ◀ ▶ am Ende auf den anderen, nach Entfernen und Löschen auf „Rückgängig“, nach dem letzten Rückgängig auf „Wählen und ziehen“, nach „Vorgabe wiederherstellen“ auf die Auswahl der Vorgabe, nach dem Abwählen oder Schliessen einer ruhenden Erklärung auf die nächste freie, nach dem Abwählen von „Radieren“ ohne Striche auf „Wählen und ziehen“.
 
 ## [1.8.2] - 2026-12-24
 
