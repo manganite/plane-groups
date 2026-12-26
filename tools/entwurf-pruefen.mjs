@@ -386,6 +386,7 @@ try {
   await fokusNach('#m=eg&g=p4mm&schritt=1', 'erkl-schritt', 'erkl-aufbau', ohne('opt-objekt'));
   await fokusNach('#m=eg&g=p4mm&aufbau=1', 'erkl-aufbau', 'erkl-schritt', ohne('opt-elemente'));
   await fokusNach('#m=eg&g=p4mm&herkunft=1', 'erkl-herkunft', 'erkl-schritt', ohne('opt-elemente'));
+  await fokusNach('#m=eg&g=p4mm&zoomA=8&schritt=1', 'erkl-schritt', 'bild-a', async () => { await ohne('opt-objekt')(); await ohne('opt-elemente')(); });
   // ×: auf die eben geschlossene Erklärung; ist sie gesperrt, auf die nächste freie
   for (const [weg, soll] of /** @type {[boolean, string][]} */ ([[false, 'erkl-schritt'], [true, 'erkl-aufbau']])) {
     await page.goto('about:blank');

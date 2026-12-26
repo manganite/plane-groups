@@ -671,9 +671,9 @@ const FOKUS_WEITER = {
   'erkl-vor': ['erkl-zurueck', 'erkl-schliessen'], 'erkl-zurueck': ['erkl-vor', 'erkl-schliessen'],
   's-entfernen': ['rueckgaengig'], 'motive-loeschen': ['rueckgaengig'], 'striche-loeschen': ['rueckgaengig'],
   rueckgaengig: ['s-werkzeug-verschieben'], 's-werkzeug-radieren': ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
-  // eine Erklärung, die ruht, bleibt nur frei, solange sie gewählt ist
-  'erkl-schritt': ['erkl-aufbau', 'erkl-herkunft', 'zoom-a-ein'], 'erkl-aufbau': ['erkl-schritt', 'erkl-herkunft', 'zoom-a-ein'],
-  'erkl-herkunft': ['erkl-schritt', 'erkl-aufbau', 'zoom-a-ein'],
+  // eine Erklärung, die ruht, bleibt nur frei, solange sie gewählt ist; die Zeichnung selbst ist immer frei
+  'erkl-schritt': ['erkl-aufbau', 'erkl-herkunft', 'zoom-a-ein', 'bild-a'], 'erkl-aufbau': ['erkl-schritt', 'erkl-herkunft', 'zoom-a-ein', 'bild-a'],
+  'erkl-herkunft': ['erkl-schritt', 'erkl-aufbau', 'zoom-a-ein', 'bild-a'],
 };
 
 /** Eingabetaste gedrückt; ihre Wiederholung übergehen, bis sie losgelassen ist (sonst löst sie gleich das neue Ziel aus). */
