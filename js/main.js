@@ -660,12 +660,38 @@ function zeigerEinrichten() {
 }
 
 // ------------------------------------------------------------------ Ablauf
+/**
+ * Knöpfe, die sich mit ihrer eigenen Handlung sperren können, und wohin der Fokus dann geht: auf den ersten freien,
+ * sichtbaren der Liste (Leitfaden Abschn. 5.4). Ausdrücklich gewählt, damit nie „alles löschen“ den Fokus erbt.
+ * @type {Record<string, string[]>}
+ */
+const FOKUS_WEITER = {
+  'zoom-a-ein': ['zoom-a-aus'], 'zoom-a-aus': ['zoom-a-ein'], 'zoom-a-passen': ['zoom-a-ein'],
+  'zoom-b-ein': ['zoom-b-aus'], 'zoom-b-aus': ['zoom-b-ein'], 'zoom-b-passen': ['zoom-b-ein'],
+  'erkl-vor': ['erkl-zurueck', 'erkl-schliessen'], 'erkl-zurueck': ['erkl-vor', 'erkl-schliessen'],
+  's-entfernen': ['rueckgaengig'], 'motive-loeschen': ['rueckgaengig'], 'striche-loeschen': ['rueckgaengig'],
+  rueckgaengig: ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
+};
+
+/** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. @param {() => void} f */
+function mitFokus(f) {
+  const a = document.activeElement;
+  f();
+  if (!(a instanceof HTMLButtonElement) || !a.disabled) return;
+  const ziel = (FOKUS_WEITER[a.id] ?? []).map((id) => $(id)).find((e) => !e.matches(':disabled') && e.getClientRects().length > 0);
+  if (!ziel) return;
+  ziel.focus({ preventScroll: true });
+  // eine gehaltene Eingabetaste löst sonst gleich den nächsten Knopf aus
+  const halt = (/** @type {KeyboardEvent} */ e) => { if (e.repeat) e.preventDefault(); };
+  ziel.addEventListener('keydown', halt);
+  document.addEventListener('keyup', () => ziel.removeEventListener('keydown', halt), { once: true, capture: true });
+}
+
 let geplant = false;
 /** Erste Schritte des aktiven Modus zeigen, wenn er neu ist (gesetzt in init). */
 let introAbgleichen = () => {};
 function aktualisieren() {
-  bedienungAbgleichen();
-  sUI.abgleichen();
+  mitFokus(() => { bedienungAbgleichen(); sUI.abgleichen(); });
   introAbgleichen();
   if (geplant) return;
   geplant = true;
