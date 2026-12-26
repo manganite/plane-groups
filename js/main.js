@@ -390,20 +390,19 @@ function aeBedingungen(g) {
   return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
 }
 
-/** Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht. */
+/** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. @type {Record<string, string>} */
+const FOKUS_ERSATZ = { 'data-aeteil-aus': '#info [data-aeteil]', 'data-erkl-zu': '#erkl-herkunft', 'data-erkl': '#info [data-erkl-zu]' };
+/**
+ * Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht: Selektoren
+ * des Knopfs und seines Ersatzes.
+ */
 function fokusMerken() {
   const a = document.activeElement;
-  if (!a || !$('info').contains(a)) return null;
-  for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy']) {
-    if (a.hasAttribute(attr)) return `[${attr}${a.getAttribute(attr) ? `="${CSS.escape(/** @type {string} */ (a.getAttribute(attr)))}"` : ''}]`;
+  if (!a || !$('info').contains(a)) return [];
+  for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy', 'data-aeteil', 'data-aeteil-aus']) {
+    if (a.hasAttribute(attr)) return [`#info [${attr}${a.getAttribute(attr) ? `="${CSS.escape(/** @type {string} */ (a.getAttribute(attr)))}"` : ''}]`, ...(FOKUS_ERSATZ[attr] ? [FOKUS_ERSATZ[attr]] : [])];
   }
-  return null;
-}
-/** @param {string | null} sel */
-function fokusWiederherstellen(sel) {
-  if (!sel) return;
-  const el = /** @type {HTMLElement | null} */ ($('info').querySelector(sel));
-  if (el) el.focus({ preventScroll: true });
+  return [];
 }
 
 function kenndaten() {
@@ -474,7 +473,7 @@ function kenndaten() {
       <p class="note">Punktgruppe ${pgLink} (${pg.ordnung} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.punktgruppe) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`;
-  fokusWiederherstellen(fokus);
+  fokusAuf(fokus.map((sel) => document.querySelector(sel)));
 }
 
 // ------------------------------------------------------------------ Objekt setzen und ziehen
@@ -688,20 +687,22 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('keyup', (e) => { if (e.key === 'Enter') enterLos(); }, true);
 window.addEventListener('blur', enterLos);
 
-/** Fokus auf das erste freie, sichtbare Element der Liste. @param {string[]} ids */
-function fokusAuf(ids) {
-  // getElementById statt $(): #bild-a ist ein SVG
-  const ziel = ids.map((id) => document.getElementById(id)).find((e) => e && !e.matches(':disabled') && e.getClientRects().length > 0);
-  if (!ziel) return;
+/** Fokus auf das erste freie, sichtbare Element der Liste. @param {(Element | null)[]} ziele */
+function fokusAuf(ziele) {
+  const ziel = ziele.find((e) => e && !e.matches(':disabled') && e.getClientRects().length > 0);
+  if (!(ziel instanceof HTMLElement || ziel instanceof SVGElement)) return;
   ziel.focus({ preventScroll: true });
   enterUebergehen = enterUnten;
 }
+
+/** Ziele zu einem Knopf aus FOKUS_WEITER. @param {string} id */
+const weiterVon = (id) => (FOKUS_WEITER[id] ?? []).map((i) => document.getElementById(i));
 
 /** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. @param {() => void} f */
 function mitFokus(f) {
   const a = document.activeElement;
   f();
-  if (a instanceof HTMLButtonElement && a.disabled) fokusAuf(FOKUS_WEITER[a.id] ?? []);
+  if (a instanceof HTMLButtonElement && a.disabled) fokusAuf(weiterVon(a.id));
 }
 
 let geplant = false;
@@ -822,7 +823,7 @@ function init() {
   // ×: die Leiste verschwindet, der Fokus geht an die Auswahl der eben geschlossenen Erklärung
   $('erkl-schliessen').addEventListener('click', () => {
     const war = z.herkunft ? 'erkl-herkunft' : z.schritt > 0 ? 'erkl-schritt' : 'erkl-aufbau';
-    erklaerungenAus(); aktualisieren(); fokusAuf([war, ...FOKUS_WEITER[war]]);
+    erklaerungenAus(); aktualisieren(); fokusAuf([$(war), ...weiterVon(war)]);
   });
   zeigerEinrichten();
   zoom = zoomEinrichten({ z, ansichtA: () => (z.modus === 'eg' ? ansichtA : sUI.ansichtA()), ruht: zoomRuht, aktualisieren, svgPunkt });
@@ -847,7 +848,9 @@ function init() {
   /** @param {boolean} an */
   const intro = (an) => { $('intro').hidden = !an; if (!an) einstieg.liste(); };
   const introZu = () => {
+    const mitFokusDrin = $('intro').contains(document.activeElement);
     intro(false);
+    if (mitFokusDrin) fokusAuf([element('#sec-experimente > summary')]); // die Karte ist weg, darunter beginnen die Experimente
     gesehen.add(z.modus);
     try { localStorage.setItem(INTRO, [...gesehen].join(',')); } catch { /* ohne Speicher weiter */ }
   };
