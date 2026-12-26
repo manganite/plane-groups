@@ -2,15 +2,18 @@ import { SymbolicIndices } from './indices.js';
 import type { CrystalFormType, LineCrystalFormType, PlaneCrystalFormType } from './vocabulary.js';
 /** The type of crystal form of any dimension. */
 type AnyFormType = CrystalFormType | PlaneCrystalFormType | LineCrystalFormType;
-/** The crystal forms of the parts the crate gave. */
+/** The crystal form of a result of the crate. */
+export declare function formOf(data: Float64Array): CrystalForm<AnyFormType>;
+/** The crystal forms of a result of the crate, a list of forms. */
 export declare function formsOf(data: Float64Array): readonly CrystalForm<AnyFormType>[];
 /**
  * One crystal form of a point group, a set of equivalent faces: its type, the indices of one face,
  * the number of its faces and their symmetry.
  *
  * In the plane it is an edge form, on the line a form of one or two points. Given by
- * {@link Setting.crystalForms}. `F` is the union of the types of forms of its dimension,
- * {@link CrystalFormType}, {@link PlaneCrystalFormType} or {@link LineCrystalFormType}.
+ * {@link Setting.crystalForms} and {@link Setting.crystalForm}. `F` is the union of the types of
+ * forms of its dimension, {@link CrystalFormType}, {@link PlaneCrystalFormType} or
+ * {@link LineCrystalFormType}.
  *
  * For the crystal classes and the plane point groups the forms are those of the International
  * Tables. For the settings with unique axis a, `2mm` and `m2m` of `mm2` and `11m` of the plane

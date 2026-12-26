@@ -51,6 +51,9 @@ export function opHTML(s) {
   return `${symHTML} ${koordHTML(ort)}`;
 }
 
+/** Bedingung der asymmetrischen Einheit („y ≤ 1/2 - x“) als HTML: Minuszeichen, Variablen kursiv, Bruchzeichen. @param {string} s */
+export const aeHTML = (s) => s.replace(/-/g, '−').replace(/[xy]/g, '<i>$&</i>').replace(/\d+\/\d+/g, (b) => bruchZeichen(b));
+
 /** Orientierte Lagesymmetrie („.m.“, „2mm.“) als HTML mit kursivem m. */
 /** @param {string} s */
 export const lageHTML = (s) => `<span class="koord">${s.replace(/m/g, '<i>m</i>')}</span>`;

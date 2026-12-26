@@ -7,6 +7,7 @@
 // Schreibweise wie in ITA, mit „-x“ statt Querstrich:
 //   ops         Koordinaten der allgemeinen Lage, Reihenfolge und Nummern (1), (2) … wie in ITA
 //   opsText     ITA „Symmetry operations“ zu ops, in derselben Reihenfolge
+//   aeText      ITA „Asymmetric unit“: die Ungleichungen
 //   zentrText   bei c-Gruppen: ITA „Symmetry operations“ für den (1/2,1/2)+ Satz
 //   erzeugende  ITA „Generators selected“ ohne (1) und die Gittertranslationen (Nummern in ops)
 //   ecken       Ecken des Polygons der asymmetrischen Einheit, im Gegenuhrzeigersinn ab der untersten
@@ -18,6 +19,7 @@
  * @typedef {object} Abschrift
  * @property {string} symbol
  * @property {string[]} ops
+ * @property {string} aeText
  * @property {string[]} opsText
  * @property {string[]} [zentrText]
  * @property {Vec2[]} [zentrierung]
@@ -35,6 +37,7 @@ export const ITA2006 = [
     symbol: 'p1',
     ecken: [[0, 0], [1, 0], [1, 1], [0, 1]],
     ops: ['x,y'],
+    aeText: '0 ≤ x ≤ 1; 0 ≤ y ≤ 1',
     opsText: ['1'],
     erzeugende: [],
     wyckoff: [
@@ -45,6 +48,7 @@ export const ITA2006 = [
     symbol: 'p2',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1], [0, 1]],
     ops: ['x,y', '-x,-y'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1',
     opsText: ['1', '2 0,0'],
     erzeugende: [2],
     wyckoff: [
@@ -59,6 +63,7 @@ export const ITA2006 = [
     symbol: 'pm',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1], [0, 1]],
     ops: ['x,y', '-x,y'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1',
     opsText: ['1', 'm 0,y'],
     erzeugende: [2],
     wyckoff: [
@@ -71,6 +76,7 @@ export const ITA2006 = [
     symbol: 'pg',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1], [0, 1]],
     ops: ['x,y', '-x,y+1/2'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1',
     opsText: ['1', 'b 0,y'],
     erzeugende: [2],
     wyckoff: [
@@ -82,6 +88,7 @@ export const ITA2006 = [
     zentrierung: ZENTRIERUNG_C,
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,y'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2',
     opsText: ['1', 'm 0,y'],
     zentrText: ['t(1/2,1/2)', 'b 1/4,y'],
     erzeugende: [2],
@@ -94,6 +101,7 @@ export const ITA2006 = [
     symbol: 'p2mm',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-x,y', 'x,-y'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2',
     opsText: ['1', '2 0,0', 'm 0,y', 'm x,0'],
     erzeugende: [2, 3],
     wyckoff: [
@@ -112,6 +120,7 @@ export const ITA2006 = [
     symbol: 'p2mg',
     ecken: [[0, 0], [1 / 4, 0], [1 / 4, 1], [0, 1]],
     ops: ['x,y', '-x,-y', '-x+1/2,y', 'x+1/2,-y'],
+    aeText: '0 ≤ x ≤ 1/4; 0 ≤ y ≤ 1',
     opsText: ['1', '2 0,0', 'm 1/4,y', 'a x,0'],
     erzeugende: [2, 3],
     wyckoff: [
@@ -125,6 +134,7 @@ export const ITA2006 = [
     symbol: 'p2gg',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-x+1/2,y+1/2', 'x+1/2,-y+1/2'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2',
     opsText: ['1', '2 0,0', 'b 1/4,y', 'a x,1/4'],
     erzeugende: [2, 3],
     wyckoff: [
@@ -138,6 +148,7 @@ export const ITA2006 = [
     zentrierung: ZENTRIERUNG_C,
     ecken: [[0, 0], [1 / 4, 0], [1 / 4, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-x,y', 'x,-y'],
+    aeText: '0 ≤ x ≤ 1/4; 0 ≤ y ≤ 1/2',
     opsText: ['1', '2 0,0', 'm 0,y', 'm x,0'],
     zentrText: ['t(1/2,1/2)', '2 1/4,1/4', 'b 1/4,y', 'a x,1/4'],
     erzeugende: [2, 3],
@@ -154,6 +165,7 @@ export const ITA2006 = [
     symbol: 'p4',
     ecken: [[0, 0], [1 / 2, 0], [1 / 2, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-y,x', 'y,-x'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2',
     opsText: ['1', '2 0,0', '4+ 0,0', '4- 0,0'],
     erzeugende: [2, 3],
     wyckoff: [
@@ -167,6 +179,7 @@ export const ITA2006 = [
     symbol: 'p4mm',
     ecken: [[0, 0], [1 / 2, 1 / 2], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-y,x', 'y,-x', '-x,y', 'x,-y', 'y,x', '-y,-x'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; x ≤ y',
     opsText: ['1', '2 0,0', '4+ 0,0', '4- 0,0', 'm 0,y', 'm x,0', 'm x,x', 'm x,-x'],
     erzeugende: [2, 3, 5],
     wyckoff: [
@@ -183,6 +196,7 @@ export const ITA2006 = [
     symbol: 'p4gm',
     ecken: [[0, 0], [1 / 2, 0], [0, 1 / 2]],
     ops: ['x,y', '-x,-y', '-y,x', 'y,-x', '-x+1/2,y+1/2', 'x+1/2,-y+1/2', 'y+1/2,x+1/2', '-y+1/2,-x+1/2'],
+    aeText: '0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; y ≤ 1/2 − x',
     opsText: ['1', '2 0,0', '4+ 0,0', '4- 0,0', 'b 1/4,y', 'a x,1/4', 'g(1/2,1/2) x,x', 'm x+1/2,-x'],
     erzeugende: [2, 3, 5],
     wyckoff: [
@@ -196,6 +210,7 @@ export const ITA2006 = [
     symbol: 'p3',
     ecken: [[0, 0], [1 / 2, 0], [2 / 3, 1 / 3], [1 / 3, 2 / 3], [0, 1 / 2]],
     ops: ['x,y', '-y,x-y', '-x+y,-x'],
+    aeText: '0 ≤ x ≤ 2/3; 0 ≤ y ≤ 2/3; x ≤ (1 + y)/2; y ≤ min(1 − x, (1 + x)/2)',
     opsText: ['1', '3+ 0,0', '3- 0,0'],
     erzeugende: [2],
     wyckoff: [
@@ -209,6 +224,7 @@ export const ITA2006 = [
     symbol: 'p3m1',
     ecken: [[0, 0], [2 / 3, 1 / 3], [1 / 3, 2 / 3]],
     ops: ['x,y', '-y,x-y', '-x+y,-x', '-y,-x', '-x+y,y', 'x,x-y'],
+    aeText: '0 ≤ x ≤ 2/3; 0 ≤ y ≤ 2/3; x ≤ 2y; y ≤ min(1 − x, 2x)',
     opsText: ['1', '3+ 0,0', '3- 0,0', 'm x,-x', 'm x,2x', 'm 2x,x'],
     erzeugende: [2, 4],
     wyckoff: [
@@ -223,6 +239,7 @@ export const ITA2006 = [
     symbol: 'p31m',
     ecken: [[0, 0], [1 / 2, 0], [2 / 3, 1 / 3], [1 / 2, 1 / 2]],
     ops: ['x,y', '-y,x-y', '-x+y,-x', 'y,x', 'x-y,-y', '-x,-x+y'],
+    aeText: '0 ≤ x ≤ 2/3; 0 ≤ y ≤ 1/2; x ≤ (1 + y)/2; y ≤ min(1 − x, x)',
     opsText: ['1', '3+ 0,0', '3- 0,0', 'm x,x', 'm x,0', 'm 0,y'],
     erzeugende: [2, 4],
     wyckoff: [
@@ -236,6 +253,7 @@ export const ITA2006 = [
     symbol: 'p6',
     ecken: [[0, 0], [1 / 2, 0], [2 / 3, 1 / 3], [1 / 2, 1 / 2]],
     ops: ['x,y', '-y,x-y', '-x+y,-x', '-x,-y', 'y,-x+y', 'x-y,x'],
+    aeText: '0 ≤ x ≤ 2/3; 0 ≤ y ≤ 1/2; x ≤ (1 + y)/2; y ≤ min(1 − x, x)',
     opsText: ['1', '3+ 0,0', '3- 0,0', '2 0,0', '6- 0,0', '6+ 0,0'],
     erzeugende: [2, 4],
     wyckoff: [
@@ -249,6 +267,7 @@ export const ITA2006 = [
     symbol: 'p6mm',
     ecken: [[0, 0], [1 / 2, 0], [2 / 3, 1 / 3]],
     ops: ['x,y', '-y,x-y', '-x+y,-x', '-x,-y', 'y,-x+y', 'x-y,x', '-y,-x', '-x+y,y', 'x,x-y', 'y,x', 'x-y,-y', '-x,-x+y'],
+    aeText: '0 ≤ x ≤ 2/3; 0 ≤ y ≤ 1/3; x ≤ (1 + y)/2; y ≤ x/2',
     opsText: ['1', '3+ 0,0', '3- 0,0', '2 0,0', '6- 0,0', '6+ 0,0', 'm x,-x', 'm x,2x', 'm 2x,x', 'm x,x', 'm x,0', 'm 0,y'],
     erzeugende: [2, 4, 7],
     wyckoff: [

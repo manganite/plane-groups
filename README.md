@@ -190,10 +190,10 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `index.html`, `js/main.js` | Oberfläche und Steuerung der App: Zustand, Bedienelemente, Tafeln, Kenndaten |
 | `js/zustand.js` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
 | `js/zoom.js` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
-| `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung, Ungleichungen der asymmetrischen Einheit) |
+| `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
 | `js/symmetrie.js` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`js/kern.js`) |
 | `js/kern.js` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
-| `js/asymmetrie.js` | Asymmetrische Einheit aus den Bedingungen der ITA-Seite |
+| `js/asymmetrie.js` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
 | `js/zeichnung.js` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
 | `js/text.js`, `js/symbole.js` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
 | `js/schritte.js`, `js/herkunft.js`, `js/herkunft-text.js` | „Schritt für Schritt“, „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“ |

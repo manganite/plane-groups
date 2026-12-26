@@ -749,6 +749,26 @@ export declare class AffineOperationDescription {
      */
     lineDirection(): Uvw | undefined;
     /**
+     * The symbol of the operation of the plane or the line, as the International Tables write it for
+     * a plane group: the kind with the glide or translation vector, then the location of the element,
+     * such as `4+ 0,0`, `m 1/4,y`, `a x,1/4`, `g(1/2,1/2) x,x`, `t(1/2,1/2)` or `1`; on a line `m 0`.
+     *
+     * The letters `a` and `b` stand for the glides by exactly half of that basis vector; every other
+     * glide is `g` with its vector, `g(3/2,0) x,0`, so that no two operations of a group have the
+     * same symbol. An operation of a frieze group is written alike, `a x,0`, where the tables of
+     * these groups print `g x,0`. The symbol is made of the fields as they are, those of a JSON form
+     * included, which have to belong to one operation.
+     *
+     * @throws RangeError for an operation of space.
+     * @example
+     * ```ts
+     * import { PlaneGroup } from 'symcrys';
+     *
+     * PlaneGroup.of('p4gm').standardSetting().describeOperations().map((d) => d.symbol()); // => ['1', '2 0,0', '4+ 0,0', '4- 0,0', 'b 1/4,y', 'a x,1/4', 'g(1/2,1/2) x,x', 'm x+1/2,-x']
+     * ```
+     */
+    symbol(): string;
+    /**
      * The JSON form, the fields that the kind has, which {@link AffineOperationDescription.fromJSON}
      * reads.
      *

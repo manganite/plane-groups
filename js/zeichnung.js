@@ -10,7 +10,7 @@
 import { gruppe as gruppeVon, elemente, anwenden, mod1, clipLinie, verknuepfen, invers, translation } from './symmetrie.js';
 import { SYMMETRIERICHTUNGEN } from './ebenengruppen.js';
 import { herkunft, herleitung, klassenSchluessel, schrittVon, elementVonOp, vorbild } from './herkunft.js';
-import { bedingungen, bereich } from './asymmetrie.js';
+import { bereich } from './asymmetrie.js';
 
 /** @import { Vec2, Mat2, Grad, Kartesisch } from '../lib/common/js/typen.js' */
 /** @import { Gruppe, Op, Drehpunkt, Linie } from './symmetrie.js' */
@@ -451,14 +451,13 @@ export const ausgangsstelle = (p, n) => /** @type {Vec2} */ (p.every((v) => v >=
 const zellPoly = (A, i, j, n = 1) => /** @type {Vec2[]} */ ([[i, j], [i, j + n], [i + n, j + n], [i + n, j]]).map((p) => pt(A.zuBild(p))).join(' ');
 
 /**
- * Gewählte Bedingungen der asymmetrischen Einheit (Nummern in g.daten.ae.text): der Bereich in
+ * Gewählte Bedingungen der asymmetrischen Einheit (Nummern in g.aeBedingungen): der Bereich in
  * den Zellen, in dem alle erfüllt sind, schattiert (teil 'flaeche', unter den Elementen); die
  * Grenzlinien jeder Bedingung als Band (teil 'grenzen', über den Elementen).
  * @param {Gruppe} g @param {number[]} auswahl @param {Ansicht} A @param {number} n @param {Farben} farben @param {'flaeche' | 'grenzen'} [teil]
  */
 export function aeTeileSVG(g, auswahl, A, n, farben, teil = 'flaeche') {
-  const alle = bedingungen(g.daten.ae.text);
-  const gewaehlt = auswahl.map((i) => alle[i]).filter(Boolean);
+  const gewaehlt = auswahl.map((i) => g.aeBedingungen[i]).filter(Boolean);
   if (!gewaehlt.length) return '';
   /** @type {Box} */
   const box = [0, 0, n, n];

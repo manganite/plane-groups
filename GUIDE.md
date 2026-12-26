@@ -211,10 +211,11 @@ erfasst; was fehlt, wird keine Rechnung in der App.
 
 - Aus symcrys: Operationen, Zentrierung, Erzeugende, Art beliebiger Operationen und die Linie, zu der eine
   Spiegelung oder Gleitspiegelung gehört, Symmetrieelemente, Bahnen,
-  Lagesymmetrie, Wyckoff-Lagen und Punkte auf ihnen, Einrasten, Ecken der asymmetrischen Einheit.
-- In der App: Darstellung und deutsche Texte, die Form `{ R, t }`, die Schreibweise „Symmetry operations“ der ITA
-  (`beschreibe`), die Erzeugenden in der Reihenfolge der App (Zentrierung zuletzt), die Erklärung der asymmetrischen
-  Einheit Teil für Teil (`js/asymmetrie.js`, Link `aet`), die Bestimmung der Gruppe eines Musters
+  Lagesymmetrie, Wyckoff-Lagen und Punkte auf ihnen, Einrasten, Ecken und Bedingungen der asymmetrischen Einheit,
+  die Schreibweise „Symmetry operations“ der ITA (`beschreibe`; *a* und *b* nur für +½, sonst *g* mit Vektor).
+- In der App: Darstellung und deutsche Texte, die Form `{ R, t }`, der Text einer Linie (`linieText`), die Erzeugenden
+  in der Reihenfolge der App (Zentrierung zuletzt), der Bereich, den Bedingungen der asymmetrischen Einheit
+  zulassen (`js/asymmetrie.js`, Link `aet`), die Bestimmung der Gruppe eines Musters
   (`js/bestimmung.js`, symcrys#376) und `punktgruppe` (`js/symmetrie.js`).
 - **Einrasten** nach der Regel von symcrys: unter den Lagen in der Toleranz die mit der kleinsten Zähligkeit, unter
   gleichen die nächste (Abstand je Koordinate).
