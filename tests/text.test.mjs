@@ -1,7 +1,7 @@
 // Schreibweise wie in ITA: Querstrich nur für ein führendes Minus, Brüche als Zeichen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { koordHTML, opHTML, zahlText, lageHTML, koordText, dezimal, richtungHTML, richtungenLegende } from '../js/text.js';
+import { aeHTML, koordHTML, opHTML, zahlText, lageHTML, koordText, dezimal, richtungHTML, richtungenLegende } from '../js/text.js';
 import { gruppe } from '../js/symmetrie.js';
 import { elementeImBereich } from '../js/zeichnung.js';
 
@@ -19,6 +19,12 @@ test('Koordinaten: führendes Minus als Querstrich, sonst Rechenzeichen', () => 
   gleich(ohneTags(koordHTML('x-y,-y')), 'x−y, ȳ');
   gleich(ohneTags(koordHTML('3/4,-y')), '¾, ȳ');
   gleich(ohneTags(koordHTML('2/3,1/3')), '⅔, ⅓');
+});
+
+test('Bedingungen der asymmetrischen Einheit: Minuszeichen, Bruchzeichen, Variablen kursiv', () => {
+  assert.equal(aeHTML('y ≤ 1/2 - x'), '<i>y</i> ≤ ½ − <i>x</i>');
+  gleich(ohneTags(aeHTML('y ≤ min(1 - x, (1 + x)/2)')), 'y ≤ min(1 − x, (1 + x)/2)');
+  gleich(ohneTags(aeHTML('0 ≤ x ≤ 2/3')), '0 ≤ x ≤ ⅔');
 });
 
 test('Operationen wie in ITA', () => {

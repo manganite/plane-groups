@@ -16,7 +16,7 @@ import { herkunft, elementSchluessel, klassenSchluessel } from './herkunft.js';
 import { erklaerungHTML, elementName } from './herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, FREI, GITTER_START, GITTER_BEREICH, wieVorgabe, ausSpeicher, speicherStand, introGesehen } from './zustand.js';
 import { strukturUI } from './struktur-ui.js';
-import { koordHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
+import { aeHTML, koordHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
 import { stereoLink, stereoHinweis } from './verweise.js';
 import { schrittHTML } from './schritte.js';
 import { schoenfliesHTML, CONWAY, CONWAY_HINWEIS } from './symbole.js';
@@ -24,7 +24,7 @@ import { schoenfliesHTML, CONWAY, CONWAY_HINWEIS } from './symbole.js';
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
 /** @import { Gitter, Farben, Ansicht, Box, Erklaerung, SichtbarerDrehpunkt, SichtbareLinie } from './zeichnung.js' */
 /** @import { Gruppe } from './symmetrie.js' */
-/** @import { Ebenengruppe, System } from './ebenengruppen.js' */
+/** @import { System } from './ebenengruppen.js' */
 /** @import { Schalterfeld } from './zustand.js' */
 /** @import { Elementangabe } from './herkunft-text.js' */
 
@@ -389,8 +389,6 @@ function aeBedingungen(g) {
       : `Schattiert: wo ${wahl.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${wahl.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`;
   return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
 }
-/** Bedingung als HTML: Variablen kursiv, Bruchzeichen, Minuszeichen. @param {string} t */
-const aeHTML = (t) => t.replace(/-/g, '−').replace(/([xy])/g, '<i>$1</i>').replace(/(\d+)\/(\d+)/g, (m) => /** @type {Record<string, string>} */ ({ '1/2': '½', '1/4': '¼', '1/3': '⅓', '2/3': '⅔' })[m] ?? m);
 
 /** Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht. */
 function fokusMerken() {

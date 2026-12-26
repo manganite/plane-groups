@@ -1,7 +1,8 @@
-// Die frühere Rechnung der App (bis zur Umstellung auf symcrys, js/symmetrie.js): Art der Operationen,
-// Symmetrieelemente, Lagesymmetrie, Bahnen, Schreibweise der Operationen und Bedingungen der asymmetrischen Einheit. Sie bleibt als unabhängige Gegenprobe zu symcrys in den Tests
-// (GUIDE.md, „Rechenkern symcrys“); die App selbst nutzt sie nicht mehr. Sie läuft über `g.alle`, das inzwischen aus
-// symcrys kommt; dass es gleich der Abschrift der ITA 2006 ist, prüft der erste Test in tests/kern.test.mjs.
+// Die frühere Rechnung der App (bis zur Umstellung auf symcrys, js/symmetrie.js und js/asymmetrie.js): Art und
+// Schreibweise der Operationen, Symmetrieelemente, Lagesymmetrie, Bahnen und Bedingungen der asymmetrischen Einheit.
+// Sie bleibt als unabhängige Gegenprobe zu symcrys in den Tests (GUIDE.md, „Rechenkern symcrys“); die App selbst nutzt
+// sie nicht mehr. Sie läuft über `g.alle`, das inzwischen aus symcrys kommt; dass es gleich der Abschrift der ITA 2006
+// ist, prüft der erste Test in tests/kern.test.mjs.
 //
 // Dazu die Regel des Einrastens (lageRegel), unabhängig von symcrys aus der Abschrift der ITA 2006 gerechnet.
 
