@@ -33,6 +33,9 @@ test('Operationen wie in ITA', () => {
   gleich(ohneTags(opHTML('m 1/4,y')), 'm ¼, y');
   gleich(ohneTags(opHTML('g(1/2,1/2) x,x')), 'g(½, ½) x, x');
   gleich(ohneTags(opHTML('t(1/2,1/2)')), 't(½, ½)');
+  gleich(ohneTags(opHTML('t(1/2,-1/2)')), 't(½, −½)');
+  gleich(ohneTags(opHTML('t(-1,3/2)')), 't(−1, 3/2)');
+  gleich(ohneTags(opHTML('g(-1/2,1/2) x,-x')), 'g(−½, ½) x, x̄');
   gleich(ohneTags(opHTML('m x+1/2,-x')), 'm x+½, x̄');
 });
 
