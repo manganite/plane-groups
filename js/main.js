@@ -690,7 +690,8 @@ window.addEventListener('blur', enterLos);
 
 /** Fokus auf das erste freie, sichtbare Element der Liste. @param {string[]} ids */
 function fokusAuf(ids) {
-  const ziel = ids.map((id) => $(id)).find((e) => !e.matches(':disabled') && e.getClientRects().length > 0);
+  // getElementById statt $(): #bild-a ist ein SVG
+  const ziel = ids.map((id) => document.getElementById(id)).find((e) => e && !e.matches(':disabled') && e.getClientRects().length > 0);
   if (!ziel) return;
   ziel.focus({ preventScroll: true });
   enterUebergehen = enterUnten;
