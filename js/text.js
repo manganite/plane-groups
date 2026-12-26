@@ -11,8 +11,8 @@ import { SYMMETRIERICHTUNGEN } from './ebenengruppen.js';
 /** @type {Record<string, string>} */
 const BRUECHE = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/6': '⅙', '5/6': '⅚' };
 
-/** Bruch als Zeichen („1/4“ → „¼“), sonst unverändert. @param {string} s */
-export const bruchZeichen = (s) => BRUECHE[s] ?? s;
+/** Zahl mit Minuszeichen und Bruch als Zeichen: „1/4“ → „¼“, „-1/2“ → „−½“, „-1“ → „−1“. @param {string} s @returns {string} */
+export const bruchZeichen = (s) => (s.startsWith('-') ? `−${bruchZeichen(s.slice(1))}` : BRUECHE[s] ?? s);
 
 /**
  * Koordinatenpaar in ITA-Schreibweise als HTML (Variablen kursiv): Ein Minus am Anfang einer

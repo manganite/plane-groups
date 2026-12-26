@@ -12,6 +12,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Herkunft der Elemente:** Ob eine Operation zu einer Spiegel- oder einer Gleitspiegellinie gehört, kommt aus symcrys statt aus einer eigenen Rechnung (#194). Die Anzeige bleibt gleich.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
 
+### Behoben
+
+- **Herkunft der Elemente:** Negative Anteile von Translationen, Gleitkomponenten und Drehpunkten stehen in Klammern mit Minus- und Bruchzeichen, *t*(½, −½) statt *t*(½, -1/2) (#202).
+
 ## [1.8.2] - 2026-12-24
 
 Die App rechnet erstmals mit dem Rechenkern symcrys. Sichtbar ändert sich das Einrasten nahe an Kreuzungen; Link-Adressen und Speicher bleiben gleich.
