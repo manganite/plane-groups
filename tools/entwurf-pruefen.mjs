@@ -430,10 +430,21 @@ try {
   });
   pruefe(!(await page.locator('#sec-experimente').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open)), 'Fokus: die gehaltene Taste klappt die Experimente nicht auf');
   await fokusWeg('#m=struktur', '#s-weiter', 'tab-entwurf', '„In ‚Muster entwerfen‘ weiterbearbeiten“');
-  await fokusWeg('#m=eg&g=p4mm&ae=1', '[data-aeteil]', 'data-aeteil', 'Bedingung gewählt');
+  await fokusWeg('#m=struktur', '#info [data-zu-eg]', 'tab-eg', '„im Modus ‚Ebenengruppen‘ ansehen“');
+  await fokusWeg('#m=entwurf&g=p4mm&basis=atom,0,1/10,1/5,0', '#info [data-zu-eg]', 'tab-eg', 'dasselbe aus „Muster entwerfen“');
+  await fokusWeg('#m=eg&g=p4mm&ae=1', '[data-aeteil="1"]', 'data-aeteil', 'Bedingung gewählt');
+  pruefe(await page.evaluate(() => document.activeElement?.matches('[data-aeteil="1"][aria-pressed="true"]')) === true, 'Fokus: auf derselben Bedingung, trotz gehaltener Taste einmal gewählt');
   await fokusWeg('#m=eg&g=p4mm&ae=1', '[data-aeteil-aus]', 'data-aeteil', '„keine“ gewählt', async () => { await page.locator('[data-aeteil]').first().click(); await page.waitForTimeout(200); });
   await fokusWeg('#m=eg&g=p4mm&herkunft=1', '#info [data-erkl]', 'data-erkl-zu', 'Element der Liste gewählt');
   await fokusWeg('#m=eg&g=p4mm&herkunft=1', '#info [data-erkl-zu]', 'erkl-herkunft', 'Erklärung geschlossen', async () => { await page.locator('#info [data-erkl]').first().click(); await page.waitForTimeout(400); });
+
+  // am Telefon mit Tafel B: Tafel A und ihre Knöpfe sind verborgen, der Fokus bleibt in den Kenndaten
+  await page.setViewportSize({ width: 390, height: 800 });
+  await fokusWeg('#m=eg&g=p4mm&herkunft=1', '#info [data-erkl-zu]', 'data-erkl', 'Erklärung am Telefon mit Tafel B geschlossen', async () => {
+    await page.locator('#info [data-erkl]').first().click(); await page.waitForTimeout(400);
+    await page.locator('.figswitch [data-fig="b"]:visible').first().click(); await page.waitForTimeout(200);
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
 
   // Tooltips aller sichtbaren Bedienelemente je Modus, auch ohne id (Leitfaden 5.3, fehlendeTooltips)
   for (const m of ['eg', 'struktur', 'entwurf']) {

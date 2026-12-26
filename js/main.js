@@ -390,8 +390,11 @@ function aeBedingungen(g) {
   return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
 }
 
-/** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. @type {Record<string, string>} */
-const FOKUS_ERSATZ = { 'data-aeteil-aus': '#info [data-aeteil]', 'data-erkl-zu': '#erkl-herkunft', 'data-erkl': '#info [data-erkl-zu]' };
+/** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. @type {Record<string, string[]>} */
+const FOKUS_ERSATZ = {
+  'data-aeteil-aus': ['#info [data-aeteil]'], 'data-erkl': ['#info [data-erkl-zu]'],
+  'data-erkl-zu': ['#erkl-herkunft', '#info [data-erkl]'], // am Telefon kann Tafel A verborgen sein
+};
 /**
  * Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht: Selektoren
  * des Knopfs und seines Ersatzes.
@@ -400,7 +403,7 @@ function fokusMerken() {
   const a = document.activeElement;
   if (!a || !$('info').contains(a)) return [];
   for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy', 'data-aeteil', 'data-aeteil-aus']) {
-    if (a.hasAttribute(attr)) return [`#info [${attr}${a.getAttribute(attr) ? `="${CSS.escape(/** @type {string} */ (a.getAttribute(attr)))}"` : ''}]`, ...(FOKUS_ERSATZ[attr] ? [FOKUS_ERSATZ[attr]] : [])];
+    if (a.hasAttribute(attr)) return [`#info [${attr}${a.getAttribute(attr) ? `="${CSS.escape(/** @type {string} */ (a.getAttribute(attr)))}"` : ''}]`, ...(FOKUS_ERSATZ[attr] ?? [])];
   }
   return [];
 }
@@ -784,7 +787,9 @@ function init() {
     const eg = naechstes('[data-zu-eg]');
     if (eg) {
       z.modus = 'eg'; z.gruppe = /** @type {string} */ (eg.dataset.zuEg); z.erkl = null; z.aeTeile = []; z.schritt = 0;
-      aktualisieren(); window.scrollTo({ top: 0 }); return;
+      aktualisieren(); window.scrollTo({ top: 0 });
+      knopf('tab-eg').focus({ preventScroll: true }); // der Knopf ist mit den Kenndaten verschwunden
+      return;
     }
     const b = naechstes('.setzen');
     if (b) wyckoffSetzen(/** @type {string} */ (b.dataset.wy));
