@@ -713,6 +713,7 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse }) {
       z.entwurf = { ...u.struktur, striche: [], elemente: en().elemente, ae: en().ae, bindungen: st().bindungen };
       umstellung = u.umstellung; z.modus = 'entwurf'; werkzeug = 'verschieben';
       aktualisieren();
+      knopf('tab-entwurf').focus(); // der Knopf ist mit den Kenndaten verschwunden
     });
     // Aus Link oder Speicher geöffnet mit Entwurf: nichts aufzuklappen; die Gruppenwahl steht offen in der Seitenleiste
   }
