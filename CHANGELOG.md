@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-27
+
+Beim Bedienen mit der Tastatur geht der Fokus nicht mehr verloren, eine gehaltene Eingabetaste überspringt im Quiz keine Rückmeldung mehr, und in den Erklärungen zur Herkunft der Elemente stehen die richtigen Minuszeichen. Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
 - **Rechenkern** auf symcrys v0.20.0 (über v0.19.0): Aus symcrys kommen jetzt auch der Punkt auf einer Wyckoff-Lage (#198), der Text und die Bedingungen der asymmetrischen Einheit (#195) und die Schreibweise der Operationen nach den International Tables (#196), bisher Abschrift und eigene Rechnung der App. An der App ändert sich nichts.
@@ -288,7 +292,8 @@ Erstes Release: App mit den Modi „Ebenengruppen“ und „Gitter und Basis“,
 
 - Gerüst aus der Vorlage von crystallography-common.
 
-[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/manganite/plane-groups/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/manganite/plane-groups/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/manganite/plane-groups/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/manganite/plane-groups/compare/v1.7.0...v1.8.0
