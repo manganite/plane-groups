@@ -3,7 +3,7 @@
 import { initHelp, setTip } from '../lib/common/js/help.js';
 import { zoomEinrichten } from './zoom.js';
 import { ablaufKarte } from '../lib/common/js/ablauf.js';
-import { offline, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
+import { offline, eingabetasteBegrenzen, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
 import { TIPS, SECTIONS, LABELS, ERSTE_SCHRITTE, GITTER_FEST, FIG_TIPPS } from './hilfetexte.js';
 import { EXPERIMENTE } from './hilfe-daten.js';
 import { KAPITEL } from './quiz-kapitel.js';
@@ -678,24 +678,11 @@ const FOKUS_WEITER = {
   'erkl-herkunft': ['erkl-schritt', 'erkl-aufbau', 'zoom-a-ein', 'bild-a'],
 };
 
-/** Eingabetaste gedrückt; ihre Wiederholung übergehen, bis sie losgelassen ist (sonst löst sie gleich das neue Ziel aus). */
-let enterUnten = false; let enterUebergehen = false;
-const enterLos = () => { enterUnten = false; enterUebergehen = false; };
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  if (!e.repeat) enterLos();
-  enterUnten = true;
-  if (enterUebergehen) e.preventDefault();
-}, true);
-document.addEventListener('keyup', (e) => { if (e.key === 'Enter') enterLos(); }, true);
-window.addEventListener('blur', enterLos);
-
 /** Fokus auf das erste freie, sichtbare Element der Liste. @param {(Element | null)[]} ziele */
 function fokusAuf(ziele) {
   const ziel = ziele.find((e) => e && !e.matches(':disabled') && e.getClientRects().length > 0);
   if (!(ziel instanceof HTMLElement || ziel instanceof SVGElement)) return;
   ziel.focus({ preventScroll: true });
-  enterUebergehen = enterUnten;
 }
 
 /** Ziele zu einem Knopf aus FOKUS_WEITER. @param {string} id */
@@ -901,4 +888,5 @@ function init() {
 }
 
 init();
+eingabetasteBegrenzen();
 offline({ lokal: true, neuLaden: true });

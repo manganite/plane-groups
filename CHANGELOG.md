@@ -11,11 +11,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Rechenkern** auf symcrys v0.20.0 (über v0.19.0): Aus symcrys kommen jetzt auch der Punkt auf einer Wyckoff-Lage (#198), der Text und die Bedingungen der asymmetrischen Einheit (#195) und die Schreibweise der Operationen nach den International Tables (#196), bisher Abschrift und eigene Rechnung der App. An der App ändert sich nichts.
 - **Herkunft der Elemente:** Ob eine Operation zu einer Spiegel- oder einer Gleitspiegellinie gehört, kommt aus symcrys statt aus einer eigenen Rechnung (#194). Die Anzeige bleibt gleich.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
+- **Gemeinsame Grundlage** auf crystallography-common v0.27.0.
 
 ### Behoben
 
 - **Herkunft der Elemente:** Negative Anteile von Translationen, Gleitkomponenten und Drehpunkten stehen in Klammern mit Minus- und Bruchzeichen, *t*(½, −½) statt *t*(½, -1/2) (#202).
 - **Tastatur und Screenreader:** Sperrt sich ein Knopf mit seiner eigenen Handlung, geht der Fokus auf einen passenden freien Knopf statt verloren (crystallography-common#156): beim Zoom an der Grenze auf den anderen Zoomknopf, nach dem Einpassen auf +, bei ◀ ▶ am Ende auf den anderen, nach Entfernen und Löschen auf „Rückgängig“, nach dem letzten Rückgängig auf „Wählen und ziehen“, nach „Vorgabe wiederherstellen“ auf die Auswahl der Vorgabe, nach dem Abwählen oder Schliessen einer ruhenden Erklärung auf die nächste freie, nach dem Abwählen von „Radieren“ ohne Striche auf „Wählen und ziehen“. Dasselbe gilt, wenn ein Knopf durch seine Handlung verschwindet (#206): beim Schliessen der Erste-Schritte-Karte, beim Weiterbearbeiten in „Muster entwerfen“, beim Ansehen in „Ebenengruppen“, bei den Bedingungen der asymmetrischen Einheit und bei den Erklärungen zur Herkunft der Elemente.
+- **Quiz:** Hielt man beim Beantworten die Eingabetaste, wurde die Rückmeldung übersprungen (crystallography-common#179). Verschwindet ein Knopf durch seine Handlung, geht der Fokus auf die neue Frage, das Ergebnis oder die Überschrift der Auswahl, statt verloren.
 
 ## [1.8.2] - 2026-12-24
 
