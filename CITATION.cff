@@ -6,8 +6,8 @@ authors:
   - family-names: Lottermoser
     given-names: Thomas
     affiliation: "ETH Zürich"
-version: 1.8.2
-date-released: 2026-12-24
+version: 1.8.3
+date-released: 2026-12-27
 license: MIT
 repository-code: "https://github.com/manganite/plane-groups"
 url: "https://manganite.github.io/plane-groups/"
