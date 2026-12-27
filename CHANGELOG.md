@@ -8,7 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [1.8.3] - 2026-12-27
 
-Beim Bedienen mit der Tastatur geht der Fokus nicht mehr verloren, eine gehaltene Eingabetaste überspringt im Quiz keine Rückmeldung mehr, und in den Erklärungen zur Herkunft der Elemente stehen die richtigen Minuszeichen. Link-Adressen und Speicher bleiben gleich.
+Beim Bedienen mit der Tastatur geht der Fokus weiter, wenn sich ein Knopf mit seiner Handlung sperrt oder verschwindet (Fälle unten), eine gehaltene Eingabetaste überspringt im Quiz keine Rückmeldung mehr, und in den Erklärungen zur Herkunft der Elemente stehen die richtigen Minuszeichen. Link-Adressen und Speicher bleiben gleich.
 
 ### Geändert
 
