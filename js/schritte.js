@@ -46,7 +46,7 @@ export function schrittHTML(g, d, l) {
       : `<p>Das Bild fällt genau auf Bild (${opNummer(j)}): Die Operation hält das Objekt an seiner Stelle fest. Das Objekt liegt auf einer speziellen Lage; ein Fähnchen überlagert sich dort mit seinem Bild. ${bisher}</p>`;
   }
   const kopf = d.k === 1
-    ? `<h3>Schritt 1 von ${N + 1}: die Identität</h3><p>Operation (1), ${wirkung}: Das Objekt bleibt, wo es ist ${stelle(b.punkt)}. Jeder weitere Schritt wendet die nächste Operation aus der Liste der Symmetrieoperationen an.${g.zentr.length > 1 ? ' Die Operationen mit Strich (z. B. 2′) sind dieselben, zusätzlich um (½, ½) verschoben (Zentrierung).' : ''}</p>`
+    ? `<h3>Schritt 1 von ${N + 1}: die Identität</h3><p>Operation (1): ${wirkung}. Das Objekt bleibt, wo es ist ${stelle(b.punkt)}. Jeder weitere Schritt wendet die nächste Operation aus der Liste der Symmetrieoperationen an.${g.zentr.length > 1 ? ' Die Operationen mit Strich (z. B. 2′) sind dieselben, zusätzlich um (½, ½) verschoben (Zentrierung).' : ''}</p>`
     : `<h3>Schritt ${d.k} von ${N + 1}: Operation (${opNummer(b)})</h3><p>${opName(b.op)}: ${wirkung}. Sie bringt das Objekt nach ${stelle(b.punkt)}${b.punkt.some((v) => v < -1e-9 || v > 1 + 1e-9) ? ', ausserhalb der Zelle; erst die Gittertranslationen im letzten Schritt verschieben es hinein' : ''}.</p>`;
   return `${kopf}${fall}`;
 }

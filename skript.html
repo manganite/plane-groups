@@ -58,11 +58,10 @@
 .mat { display: inline-grid; grid-template-columns: repeat(var(--n), auto); gap: 0.1em 0.7em; justify-items: center; align-items: center; vertical-align: middle; padding: 0.1em 0.5em; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 0.6em; line-height: 1.25; margin: 0.15em 0.1em; }
 .mat-zeile { overflow-x: auto; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
-/* lange Beschreibung in der ersten Spalte: auf dem Telefon umbrechen, damit die Wirkung daneben sichtbar bleibt */
-@media (max-width: 719px) {
-  .tab.beschrieben { min-width: 0; }
-  .tab.beschrieben td:first-child { white-space: normal; }
-}
+/* lange Beschreibung in der ersten Spalte: umbrechen, damit die Wirkung daneben sichtbar bleibt und die Tabelle in den
+   Satzspiegel passt (ist sie breiter, verkleinert Chromium das ganze PDF) */
+.tab.beschrieben td:first-child { white-space: normal; }
+@media (max-width: 719px) { .tab.beschrieben { min-width: 0; } }
 </style>
 </head>
 <body>
@@ -892,7 +891,7 @@
         <h3>So listen die International Tables die Operationen</h3>
         <p>Die International Tables geben für jede Ebenengruppe die Operationen in einer festen Reihenfolge an, mit Nummern. Zu jeder Operation nennen sie ein Symbol aus Art und Lage des Symmetrieelements und die Koordinaten, die entstehen, wenn die Operation auf einen Punkt <i>x</i>, <i>y</i> wirkt. Für die Ebenengruppe <i>p</i>2<i>mg</i> sind es vier:</p>
         <div class="tabwrap">
-          <table class="tab">
+          <table class="tab tab-wrap">
             <thead><tr><th>Nr.</th><th>Operation</th><th>Wirkung auf einen Punkt</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td>(1)</td><td>1</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td>Identität</td></tr>
