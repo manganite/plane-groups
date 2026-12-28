@@ -37,6 +37,9 @@ export function koordHTML(s) {
   return `<span class="koord">${s.split(',').map(teil).join(', ')}</span>`;
 }
 
+/** Wirkung einer Operation auf einen Punkt als HTML: „-x+1/2,y“ → x, y → x̄+½, y. @param {string} s */
+export const wirkungHTML = (s) => `${koordHTML('x,y')} → ${koordHTML(s)}`;
+
 /** Operation wie in ITA „Symmetry operations“ als HTML: „4+ 0,0“ → 4⁺ 0, 0; „m 1/4,y“ → m ¼, y. @param {string} s */
 export function opHTML(s) {
   if (s === '1') return '1';

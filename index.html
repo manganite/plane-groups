@@ -119,6 +119,11 @@
 .itatab .zent td { color: var(--muted); font-size: 0.82rem; padding-top: 8px; }
 .itatab .setzen { min-height: var(--ziel); }
 .tabwrap { overflow-x: auto; }
+/* Liste der Operationen: Die Kopfzeile bleibt beim Scrollen der Seite oben, auf dem Telefon unter der angehefteten Tafel
+   (--figs-hoehe aus main.js). Ein eigener Scrollbereich würde sie festhalten; statt seiner bricht die Wirkung um. */
+.opswrap { overflow: visible; }
+.opswrap th { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line); }
+@media (max-width: 719px) { .opswrap th { top: var(--figs-hoehe, 0); } }
 body.herkunft #bild-a { cursor: pointer; }
 /* „Herkunft der Elemente“ in den Kenndaten */
 .erklaerbox { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; font-size: 0.92rem; }
