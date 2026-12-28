@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-28
+
+In den Kenndaten steht hinter jeder Symmetrieoperation jetzt ihre Wirkung auf einen Punkt statt der missverständlichen Spalte „Koordinaten“. Dazu Korrekturen für das Telefon mit Tastatur, den Start des Quiz und einen Text zur Herkunft der Elemente. Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
 - **Liste der Symmetrieoperationen** in den Kenndaten: Statt der Spalte „Koordinaten“, die sich wie die Lage der Operation las, steht hinter der Operation ihre „Wirkung auf einen Punkt“, z. B. in *p*2*mg* zu *m* ¼, *y* die Wirkung *x*, *y* → *x̄*+½, *y*. Ebenso im Text von „Schritt für Schritt“, in der Hilfe und in den Tabellen des Skripts (Abschn. 4.2 und 4.3). Die Werte sind dieselben.
@@ -305,7 +309,8 @@ Erstes Release: App mit den Modi „Ebenengruppen“ und „Gitter und Basis“,
 
 - Gerüst aus der Vorlage von crystallography-common.
 
-[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.3...HEAD
+[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.4...HEAD
+[1.8.4]: https://github.com/manganite/plane-groups/compare/v1.8.3...v1.8.4
 [1.8.3]: https://github.com/manganite/plane-groups/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/manganite/plane-groups/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/manganite/plane-groups/compare/v1.8.0...v1.8.1
