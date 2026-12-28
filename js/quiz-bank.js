@@ -800,7 +800,7 @@ export const BANK = [
     erklaerung: `${ov('x')} + ½, <i>y</i> wechselt das Vorzeichen von <i>x</i> und lässt die Punkte mit <i>x</i> = ¼ fest: Spiegelung an der Linie <i>x</i> = ¼.`,
     skript: 'operationen', app: '#m=eg&g=p2mg&herkunft=1&erkl=m;1/4,0;0,1',
     quelle: 'Skript, Abschn. 4.2; ITA (2006), Abschn. 2.2.9',
-    status: 'entwurf',
+    status: 'geprüft',
   },
   {
     id: 'gl-1-03', stufe: 1, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
@@ -956,7 +956,7 @@ export const BANK = [
     erklaerung: 'Nur <i>y</i> wechselt das Vorzeichen; die Linie liegt also entlang <i>a</i>, bei −<i>y</i> + ½ = <i>y</i>, <i>y</i> = ¼. Die Punkte dieser Linie werden um <i>a</i>/2 entlang der Linie verschoben: eine Gleitspiegelung, wie in <i>c</i>2<i>mm</i>.',
     skript: 'operationen', app: '#m=eg&g=c2mm&herkunft=1&erkl=g;0,1/4;1,0',
     quelle: 'Skript, Abschn. 4.2 und 4.5',
-    status: 'entwurf',
+    status: 'geprüft',
   },
   {
     id: 'gl-2-07', stufe: 2, kapitel: 4, typ: 'bild-text', lernziel: LZ.tafel,
