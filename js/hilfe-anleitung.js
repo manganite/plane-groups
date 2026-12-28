@@ -116,7 +116,7 @@ export const BEREICHE = [
       { zeige: '#info .lagebox', name: 'Lage des Objekts', text: 'Wyckoff-Lage, Lagesymmetrie und wie oft das Objekt je Zelle erscheint.' },
       { zeige: '#info .facts', name: 'Eckdaten', text: 'Bravais-Gitter, Punktgruppe (Link in die App „Stereographische Projektion“), Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.' },
       { zeige: '#info .aeteile', name: 'Bedingungen der asymmetrischen Einheit', text: 'Eine Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist; alle zusammen ergeben die asymmetrische Einheit.' },
-      { zeige: '#info > div > .tabwrap', name: 'Symmetrieoperationen', text: 'Koordinaten und Symmetrieoperation jeder Operation wie in den International Tables.' },
+      { zeige: '#info > div > .tabwrap', name: 'Symmetrieoperationen', text: 'Je Operation ihre Nummer, ihr Symbol mit der Lage des Symmetrieelements und ihre Wirkung auf einen Punkt <i>x</i>, <i>y</i>, wie in den International Tables.' },
       { zeige: '#info > .tabwrap', name: 'Lagen', text: 'Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.' },
       { zeige: '#info .explain > summary', name: 'Erläuterungen', text: 'Ausführlichere Erklärungen zu den Angaben, eingeklappt.' },
     ],

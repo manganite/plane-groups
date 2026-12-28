@@ -786,7 +786,7 @@ export const BANK = [
   },
   {
     id: 'gl-2-01', stufe: 2, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
-    frage: `Welche Operation beschreiben die Koordinaten ${ov('x')} + ½, <i>y</i> in einer rechteckigen Zelle? (${ov('x')} steht für −<i>x</i>.)`,
+    frage: `In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach ${ov('x')} + ½, <i>y</i>. Welche Operation ist es? (${ov('x')} steht für −<i>x</i>.)`,
     antworten: [
       'eine Spiegelung an der Linie <i>x</i> = ¼',
       'eine Spiegelung an der Linie <i>x</i> = ½',
@@ -942,7 +942,7 @@ export const BANK = [
   },
   {
     id: 'gl-2-06', stufe: 2, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
-    frage: `Welche Operation beschreiben die Koordinaten <i>x</i> + ½, ${ov('y')} + ½ in einer rechteckigen Zelle?`,
+    frage: `In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach <i>x</i> + ½, ${ov('y')} + ½. Welche Operation ist es?`,
     antworten: [
       'eine Gleitspiegelung an der Linie <i>y</i> = ¼ mit der Gleitkomponente <i>a</i>/2',
       'eine Spiegelung an der Linie <i>y</i> = ¼, ohne Verschiebung',

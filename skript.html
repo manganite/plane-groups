@@ -58,6 +58,10 @@
 .mat { display: inline-grid; grid-template-columns: repeat(var(--n), auto); gap: 0.1em 0.7em; justify-items: center; align-items: center; vertical-align: middle; padding: 0.1em 0.5em; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 0.6em; line-height: 1.25; margin: 0.15em 0.1em; }
 .mat-zeile { overflow-x: auto; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
+/* lange Beschreibung in der ersten Spalte: umbrechen, damit die Wirkung daneben sichtbar bleibt und die Tabelle in den
+   Satzspiegel passt (ist sie breiter, verkleinert Chromium das ganze PDF) */
+.tab.beschrieben td:first-child { white-space: normal; }
+@media (max-width: 719px) { .tab.beschrieben { min-width: 0; } }
 </style>
 </head>
 <body>
@@ -843,15 +847,15 @@
         <h3>Symmetrieoperationen in Koordinaten</h3>
         <p>Eine Symmetrieoperation bringt jeden Punkt (<i>x</i>,&nbsp;<i>y</i>) an eine neue Stelle. Die International Tables beschreiben sie durch die Koordinaten dieser neuen Stelle, ausgedrückt durch <i>x</i> und <i>y</i>. Dabei steht <span class="ov"><i>x</i></span> für −<i>x</i> (Abschnitt 1.4). Einige Beispiele in einer rechteckigen Zelle:</p>
         <div class="tabwrap">
-          <table class="tab">
-            <thead><tr><th>Koordinaten</th><th>Operation</th></tr></thead>
+          <table class="tab beschrieben">
+            <thead><tr><th>Operation</th><th>Wirkung auf einen Punkt</th></tr></thead>
             <tbody>
-              <tr><td><i>x</i>, <i>y</i></td><td>Identität: Jeder Punkt bleibt, wo er ist.</td></tr>
-              <tr><td><i>x</i>&nbsp;+&nbsp;1, <i>y</i></td><td>Translation um <i>a</i></td></tr>
-              <tr><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>Drehung um 180° um den Ursprung (0,&nbsp;0)</td></tr>
-              <tr><td><span class="ov"><i>x</i></span>, <i>y</i></td><td>Spiegelung an der Linie <i>x</i> = 0, also an der Gittergeraden entlang <i>b</i> durch den Ursprung</td></tr>
-              <tr><td><span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td>Spiegelung an der Linie <i>x</i> = ¼</td></tr>
-              <tr><td><i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td>Gleitspiegelung an der Linie <i>y</i> = 0 mit der Gleitkomponente <i>a</i>/2</td></tr>
+              <tr><td>Identität: Jeder Punkt bleibt, wo er ist.</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td></tr>
+              <tr><td>Translation um <i>a</i></td><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;1, <i>y</i></td></tr>
+              <tr><td>Drehung um 180° um den Ursprung (0,&nbsp;0)</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td></tr>
+              <tr><td>Spiegelung an der Linie <i>x</i> = 0, also an der Gittergeraden entlang <i>b</i> durch den Ursprung</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <i>y</i></td></tr>
+              <tr><td>Spiegelung an der Linie <i>x</i> = ¼</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td></tr>
+              <tr><td>Gleitspiegelung an der Linie <i>y</i> = 0 mit der Gleitkomponente <i>a</i>/2</td><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td></tr>
             </tbody>
           </table>
         </div>
@@ -864,14 +868,14 @@
           <p>Die Matrix <i>W</i> bestimmt die Art der Operation; es sind die Matrizen der Punktsymmetrieoperationen. Die Verschiebung <i>w</i> bestimmt zusammen mit <i>W</i>, wo das Symmetrieelement liegt und ob es eine Gleitkomponente hat. Einige Matrizen:</p>
           <div class="tabwrap">
             <table class="tab">
-              <thead><tr><th>Operation</th><th>Koordinaten ohne Verschiebung</th><th><i>W</i></th></tr></thead>
+              <thead><tr><th>Operation</th><th>Wirkung ohne Verschiebung</th><th><i>W</i></th></tr></thead>
               <tbody>
-                <tr><td>Identität 1</td><td><i>x</i>, <i>y</i></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
-                <tr><td>Drehung um 180°</td><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
-                <tr><td>Spiegelung, Linie entlang <i>b</i></td><td><span class="ov"><i>x</i></span>, <i>y</i></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
-                <tr><td>Spiegelung, Linie entlang <i>a</i></td><td><i>x</i>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
-                <tr><td>Drehung um 90° (quadratisch)</td><td><span class="ov"><i>y</i></span>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>−1</span><span>1</span><span>0</span></span></td></tr>
-                <tr><td>Spiegelung an der Diagonalen (quadratisch)</td><td><i>y</i>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>1</span><span>1</span><span>0</span></span></td></tr>
+                <tr><td>Identität 1</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
+                <tr><td>Drehung um 180°</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
+                <tr><td>Spiegelung, Linie entlang <i>b</i></td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <i>y</i></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
+                <tr><td>Spiegelung, Linie entlang <i>a</i></td><td><i>x</i>, <i>y</i> → <i>x</i>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
+                <tr><td>Drehung um 90° (quadratisch)</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>y</i></span>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>−1</span><span>1</span><span>0</span></span></td></tr>
+                <tr><td>Spiegelung an der Diagonalen (quadratisch)</td><td><i>x</i>, <i>y</i> → <i>y</i>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>1</span><span>1</span><span>0</span></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -885,15 +889,15 @@
 
       <section id="ita-liste">
         <h3>So listen die International Tables die Operationen</h3>
-        <p>Die International Tables geben für jede Ebenengruppe die Operationen in einer festen Reihenfolge an, mit Nummern. Zu jeder Operation nennen sie die Koordinaten und ein Symbol aus Art und Lage des Symmetrieelements. Für die Ebenengruppe <i>p</i>2<i>mg</i> sind es vier:</p>
+        <p>Die International Tables geben für jede Ebenengruppe die Operationen in einer festen Reihenfolge an, mit Nummern. Zu jeder Operation nennen sie ein Symbol aus Art und Lage des Symmetrieelements und die Koordinaten, die entstehen, wenn die Operation auf einen Punkt <i>x</i>, <i>y</i> wirkt. Für die Ebenengruppe <i>p</i>2<i>mg</i> sind es vier:</p>
         <div class="tabwrap">
-          <table class="tab">
-            <thead><tr><th>Nr.</th><th>Koordinaten</th><th>Symbol</th><th>Bedeutung</th></tr></thead>
+          <table class="tab tab-wrap">
+            <thead><tr><th>Nr.</th><th>Operation</th><th>Wirkung auf einen Punkt</th><th>Bedeutung</th></tr></thead>
             <tbody>
-              <tr><td>(1)</td><td><i>x</i>, <i>y</i></td><td>1</td><td>Identität</td></tr>
-              <tr><td>(2)</td><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>2 0,&nbsp;0</td><td>2-zähliger Drehpunkt bei (0,&nbsp;0)</td></tr>
-              <tr><td>(3)</td><td><span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td><i>m</i> ¼,&nbsp;<i>y</i></td><td>Spiegellinie durch alle Punkte (¼,&nbsp;<i>y</i>)</td></tr>
-              <tr><td>(4)</td><td><i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td><i>a</i> <i>x</i>,&nbsp;0</td><td>Gleitspiegellinie durch alle Punkte (<i>x</i>,&nbsp;0), Gleitkomponente <i>a</i>/2</td></tr>
+              <tr><td>(1)</td><td>1</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td>Identität</td></tr>
+              <tr><td>(2)</td><td>2 0,&nbsp;0</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>2-zähliger Drehpunkt bei (0,&nbsp;0)</td></tr>
+              <tr><td>(3)</td><td><i>m</i> ¼,&nbsp;<i>y</i></td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td>Spiegellinie durch alle Punkte (¼,&nbsp;<i>y</i>)</td></tr>
+              <tr><td>(4)</td><td><i>a</i> <i>x</i>,&nbsp;0</td><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td>Gleitspiegellinie durch alle Punkte (<i>x</i>,&nbsp;0), Gleitkomponente <i>a</i>/2</td></tr>
             </tbody>
           </table>
         </div>

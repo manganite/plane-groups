@@ -16,7 +16,7 @@ import { herkunft, elementSchluessel, klassenSchluessel } from './herkunft.js';
 import { erklaerungHTML, elementName } from './herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, FREI, GITTER_START, GITTER_BEREICH, wieVorgabe, ausSpeicher, speicherStand, introGesehen } from './zustand.js';
 import { strukturUI } from './struktur-ui.js';
-import { aeHTML, koordHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
+import { aeHTML, koordHTML, wirkungHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
 import { stereoLink, stereoHinweis } from './verweise.js';
 import { schrittHTML } from './schritte.js';
 import { schoenfliesHTML, CONWAY, CONWAY_HINWEIS } from './symbole.js';
@@ -434,10 +434,10 @@ function kenndaten() {
   const aufbaubox = z.aufbau > 0 && z.elemente && maxAufbau > 0 ? `<div class="erklaerbox" id="aufbaubox"><h3>Aufbau aus Erzeugenden, Schritt ${z.aufbau} von ${maxAufbau}</h3><p>${z.aufbau === 1
     ? `Die Erzeugenden nach den International Tables (${g.erzeugendeNr.map((i) => `(${i})`).join(', ')}) mit ihren Kopien durch das Gitter.`
     : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>` : '';
-  const koordinaten = g.wyckoff[0].koord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
+  const koordinaten = g.wyckoff[0].koord; // allgemeine Lage: das Bild von x, y unter jeder Operation
   /** @param {string[]} texte @param {string} [z0] @param {number} [versatz] */
-  const opsZeilen = (texte, z0, versatz = 0) => koordinaten.map((k, i) => `<tr${i + versatz === aktuell ? ' class="aktiv"' : ''}><td class="num">(${i + 1})</td><td>${koordHTML(k)}${z0 ? ` + (${z0})` : ''}</td><td>${opHTML(texte[i])}</td></tr>`).join('');
-  const opsTab = `<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Symmetrieoperation</th></tr></thead><tbody>
+  const opsZeilen = (texte, z0, versatz = 0) => koordinaten.map((k, i) => `<tr${i + versatz === aktuell ? ' class="aktiv"' : ''}><td class="num">(${i + 1})</td><td>${opHTML(texte[i])}</td><td>${wirkungHTML(k)}${z0 ? ` + (${z0})` : ''}</td></tr>`).join('');
+  const opsTab = `<div class="tabwrap opswrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Operation</th><th>Wirkung auf einen Punkt</th></tr></thead><tbody>
     ${zentriert ? '<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>' : ''}${opsZeilen(g.opsText)}
     ${zentriert ? `<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsZeilen(/** @type {string[]} */ (g.zentrText), '½, ½', koordinaten.length)}` : ''}</tbody></table></div>`;
   // Wyckoff-Lagen
@@ -883,6 +883,9 @@ function init() {
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, hilfeModus: () => z.modus });
   for (const b of elemente('.figswitch button')) { const t = FIG_TIPPS[/** @type {'a' | 'b'} */ (b.dataset.fig)]; if (t) setTip(b, t); }
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aktualisieren);
+  // Höhe der auf dem Telefon angehefteten Tafel: Darunter bleibt die Kopfzeile der Operationen stehen (.opswrap)
+  const figs = element('.figs');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--figs-hoehe', `${figs.offsetHeight}px`)).observe(figs);
   $('app-version').innerHTML = `<a href="${REPO}">Version ${VERSION}</a>`;
   aktualisieren();
 }

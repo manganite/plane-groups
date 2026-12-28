@@ -6,6 +6,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Geändert
+
+- **Liste der Symmetrieoperationen** in den Kenndaten: Statt der Spalte „Koordinaten“, die sich wie die Lage der Operation las, steht hinter der Operation ihre „Wirkung auf einen Punkt“, z. B. in *p*2*mg* zu *m* ¼, *y* die Wirkung *x*, *y* → *x̄*+½, *y*. Ebenso im Text von „Schritt für Schritt“, in der Hilfe und in den Tabellen des Skripts (Abschn. 4.2 und 4.3). Die Werte sind dieselben.
+- **Quiz:** Zwei Fragen zu Kap. 4 (`gl-2-01`, `gl-2-06`) fragen nach der Operation, die jeden Punkt *x*, *y* an eine neue Stelle bringt, statt nach der, die „die Koordinaten beschreiben“.
+- **Lange Listen:** Die Kopfzeile der Liste bleibt beim Scrollen oben stehen, auf dem Telefon unter der angehefteten Tafel.
+
+### Behoben
+
+- **Herkunft der Elemente:** Bei Drehpunkten heisst es „Er gehört zur …“ statt „Sie gehört zur …“.
+
 ## [1.8.3] - 2026-12-27
 
 Beim Bedienen mit der Tastatur geht der Fokus weiter, wenn sich ein Knopf mit seiner Handlung sperrt oder verschwindet (Fälle unten), eine gehaltene Eingabetaste überspringt im Quiz keine Rückmeldung mehr, und in den Erklärungen zur Herkunft der Elemente stehen die richtigen Minuszeichen. Link-Adressen und Speicher bleiben gleich.

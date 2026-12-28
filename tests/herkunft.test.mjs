@@ -252,6 +252,22 @@ test('Gitterkopien: Elemente, die nur verschobene Kopien sind, werden über ihr 
   for (const i of ['0', '1', '2', '3']) assert.match(svg, new RegExp(`class="stelle">.*?>${i}</text>`));
 });
 
+test('Pronomen: der Drehpunkt „er“, die Spiegel- und die Gleitspiegellinie „sie“, für jedes Element der 17 Gruppen', () => {
+  const gesehen = new Set();
+  for (const d of EBENENGRUPPEN) {
+    const g = gruppe(d.symbol); const M = metrik(GITTER_START[d.system]);
+    for (const { op } of herkunft(g).knoten.values()) {
+      const el = elementVonOp(g, op); if (!el) continue;
+      const daten = erklaerungsDaten(g, elementSchluessel(el), [0.12, 0.31], 1, M); if (!daten) continue;
+      const html = erklaerungHTML(g, daten, M, 3);
+      const wort = /<p>(Er|Sie) gehört zur|Darum ist (er|sie) nur/.exec(html);
+      assert.equal((wort?.[1] ?? wort?.[2])?.toLowerCase(), el.typ === 'dreh' ? 'er' : 'sie', `${d.symbol} ${elementSchluessel(el)}`);
+      gesehen.add(`${el.typ} ${daten.art === 'kopie' ? 'Kopie' : daten.erzeugende ? 'Erzeugende' : 'hergeleitet'}`);
+    }
+  }
+  for (const typ of ['dreh', 'spiegel', 'gleit']) for (const art of ['Erzeugende', 'hergeleitet']) assert.ok(gesehen.has(`${typ} ${art}`), `${typ} ${art} kommt vor`);
+});
+
 test('Erzeugende in der Erklärung benannt; „Woher kommt B?“ nur, wenn B hergeleitet ist', () => {
   const M = metrik(GITTER_START.quadratisch);
   /** @param {string} id @param {string} k */

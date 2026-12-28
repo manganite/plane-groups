@@ -138,12 +138,13 @@ export function erklaerungHTML(g, d, M, phase) {
   /** @param {number} i @param {string} [klasse] */
   const stelle = (i, klasse = `st${i}`) => `<span class="st ${klasse}" title="Stelle ${i}">${i}</span>`;
   const kopf = `<h3>Warum ist da ${elementName(d.element, true)}?</h3>`;
+  const pronomen = d.element.typ === 'dreh' ? 'Er' : 'Sie'; // der Drehpunkt, die (Gleit-)Spiegellinie
   /** @param {[number, string][]} namen */
   const phasen = (namen) => `<div class="phasen">${namen.map(([p, t]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${t}</button>`).join('')}<button type="button" data-abspielen>Abspielen</button><button class="linkbtn" type="button" data-erkl-zu>Schliessen</button></div>`;
   if (d.art === 'kopie') {
     const t = vektorText(d.t);
     return `${kopf}
-    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.typ === 'dreh' ? 'er' : 'sie'} nur ${bestimmt(d.vorbild.element)}, um ${t} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
+    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${pronomen.toLowerCase()} nur ${bestimmt(d.vorbild.element)}, um ${t} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} Gittertranslation um ${t}<br>${badge('C')} ${opName(d.C)}</p>
     <ul class="wege">
       <li>${badge('V')} ${stelle(0)} → ${stelle(1)}: ${wegText(d.V)}.</li>
@@ -155,7 +156,7 @@ export function erklaerungHTML(g, d, M, phase) {
   }
   if (d.erzeugende) {
     const nr = erzeugendeNummer(g, d.C) - 1;
-    return `${kopf}<p>Sie gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${nr >= 0 ? ` („Generators selected“: (${nr + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
+    return `${kopf}<p>${pronomen} gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${nr >= 0 ? ` („Generators selected“: (${nr + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
       <ul class="wege"><li>${badge('C')} ${stelle(0)} → ${stelle(1, 'stc')}: ${wegText(d.C)}.</li></ul>
       ${phasen([[0, 'Ausgangsobjekt'], [3, 'Bild unter C']])}`;
   }
@@ -175,7 +176,7 @@ export function erklaerungHTML(g, d, M, phase) {
   const elB = elementVonOp(g, d.B);
   const woher = elB && !erzeugendeNummer(g, d.B) ? `<button class="linkbtn" type="button" data-erkl="${elementSchluessel(elB)}">Woher kommt ${badge('B')}?</button>` : '';
   return `${kopf}
-    <p>Sie gehört zur Operation ${badge('C')} ${opName(d.C)}.</p>
+    <p>${pronomen} gehört zur Operation ${badge('C')} ${opName(d.C)}.</p>
     <p class="gleichung">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: zuerst ${badge('B')}, dann ${badge('A')}.</p>
     <p>${badge('B')} ${opName(d.B)}${herkunftText(d.B)}<br>${badge('A')} ${opName(d.A)}${herkunftText(d.A)}</p>
     ${r ? `<p class="regel">${r}</p>` : ''}
