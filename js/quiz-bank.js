@@ -786,7 +786,7 @@ export const BANK = [
   },
   {
     id: 'gl-2-01', stufe: 2, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
-    frage: `Welche Operation beschreiben die Koordinaten ${ov('x')} + ½, <i>y</i> in einer rechteckigen Zelle? (${ov('x')} steht für −<i>x</i>.)`,
+    frage: `In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach ${ov('x')} + ½, <i>y</i>. Welche Operation ist es? (${ov('x')} steht für −<i>x</i>.)`,
     antworten: [
       'eine Spiegelung an der Linie <i>x</i> = ¼',
       'eine Spiegelung an der Linie <i>x</i> = ½',
@@ -800,7 +800,7 @@ export const BANK = [
     erklaerung: `${ov('x')} + ½, <i>y</i> wechselt das Vorzeichen von <i>x</i> und lässt die Punkte mit <i>x</i> = ¼ fest: Spiegelung an der Linie <i>x</i> = ¼.`,
     skript: 'operationen', app: '#m=eg&g=p2mg&herkunft=1&erkl=m;1/4,0;0,1',
     quelle: 'Skript, Abschn. 4.2; ITA (2006), Abschn. 2.2.9',
-    status: 'geprüft',
+    status: 'entwurf',
   },
   {
     id: 'gl-1-03', stufe: 1, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
@@ -942,7 +942,7 @@ export const BANK = [
   },
   {
     id: 'gl-2-06', stufe: 2, kapitel: 4, typ: 'einfach', lernziel: LZ.ita,
-    frage: `Welche Operation beschreiben die Koordinaten <i>x</i> + ½, ${ov('y')} + ½ in einer rechteckigen Zelle?`,
+    frage: `In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach <i>x</i> + ½, ${ov('y')} + ½. Welche Operation ist es?`,
     antworten: [
       'eine Gleitspiegelung an der Linie <i>y</i> = ¼ mit der Gleitkomponente <i>a</i>/2',
       'eine Spiegelung an der Linie <i>y</i> = ¼, ohne Verschiebung',
@@ -956,7 +956,7 @@ export const BANK = [
     erklaerung: 'Nur <i>y</i> wechselt das Vorzeichen; die Linie liegt also entlang <i>a</i>, bei −<i>y</i> + ½ = <i>y</i>, <i>y</i> = ¼. Die Punkte dieser Linie werden um <i>a</i>/2 entlang der Linie verschoben: eine Gleitspiegelung, wie in <i>c</i>2<i>mm</i>.',
     skript: 'operationen', app: '#m=eg&g=c2mm&herkunft=1&erkl=g;0,1/4;1,0',
     quelle: 'Skript, Abschn. 4.2 und 4.5',
-    status: 'geprüft',
+    status: 'entwurf',
   },
   {
     id: 'gl-2-07', stufe: 2, kapitel: 4, typ: 'bild-text', lernziel: LZ.tafel,

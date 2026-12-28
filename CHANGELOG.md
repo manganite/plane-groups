@@ -9,6 +9,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Geändert
 
 - **Liste der Symmetrieoperationen** in den Kenndaten: Statt der Spalte „Koordinaten“, die sich wie die Lage der Operation las, steht hinter der Operation ihre „Wirkung auf einen Punkt“, z. B. in *p*2*mg* zu *m* ¼, *y* die Wirkung *x*, *y* → *x̄*+½, *y*. Ebenso im Text von „Schritt für Schritt“, in der Hilfe und in den Tabellen des Skripts (Abschn. 4.2 und 4.3). Die Werte sind dieselben.
+- **Quiz:** Zwei Fragen zu Kap. 4 (`gl-2-01`, `gl-2-06`) fragen nach der Operation, die jeden Punkt *x*, *y* an eine neue Stelle bringt, statt nach der, die „die Koordinaten beschreiben“. Bis zur Freigabe sind sie Entwürfe.
 - **Lange Listen:** Die Kopfzeile der Liste bleibt beim Scrollen oben stehen, auf dem Telefon unter der angehefteten Tafel.
 
 ### Behoben
