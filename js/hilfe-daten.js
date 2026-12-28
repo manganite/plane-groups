@@ -44,4 +44,5 @@ export const HILFE = {
   ergaenzungen: ERGAENZUNGEN,
   repo: 'manganite/plane-groups',
   kapitel: KAPITEL,
+  bereit: '#info *', // die Kenndaten sind erst da, wenn die App gezeichnet hat
 };
